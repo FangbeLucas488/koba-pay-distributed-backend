@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: transaction-management-service
+  config:
+    import:
+      - "optional:file:.env[.properties]"
+      - "optional:file:../.env[.properties]"
+  datasource:
+    # Base PROPRE à ce service : jamais celle de user-wallet-service
+    url: ${TRANSACTION_DB_URL:jdbc:postgresql://localhost:${TRANSACTION_DB_PORT:5434}/${TRANSACTION_DB_NAME:transaction_db}}
+    username: ${TRANSACTION_DB_USER:kobapay}
+    password: ${TRANSACTION_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+server:
+  port: 8081
+  error:
+    include-message: always
+    include-stacktrace: on_param
+
+app:
+  jwt:
+    # Même valeur que user-wallet-service : lui signe les jetons, ce service les vérifie
+    secret: ${JWT_SECRET}
+    issuer: koba-pay
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
+koba-pay:
+  api:
+    version: 1.0.0
+    server-url: http://localhost:8081
+  user-wallet:
+    base-url: ${USER_WALLET_BASE_URL:http://localhost:8080}
+    # Même clé que app.internal.api-key de user-wallet-service
+    api-key: ${INTERNAL_API_KEY}
+    response-timeout: 5s
+    max-retries: 2
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    ci.architectjuniors.kobapay.transmngt: DEBUG
