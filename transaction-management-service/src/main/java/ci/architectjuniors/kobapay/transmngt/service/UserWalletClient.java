@@ -1,4 +1,4 @@
-package ci.architectjuniors.kobapay.transmngt.client;
+package ci.architectjuniors.kobapay.transmngt.service;
 
 import java.math.BigDecimal;
 import java.util.UUID;

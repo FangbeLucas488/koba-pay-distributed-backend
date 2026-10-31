@@ -1,4 +1,4 @@
-package ci.architectjuniors.kobapay.transmngt.client;
+package ci.architectjuniors.kobapay.transmngt.configuration;
 
 import java.time.Duration;
 

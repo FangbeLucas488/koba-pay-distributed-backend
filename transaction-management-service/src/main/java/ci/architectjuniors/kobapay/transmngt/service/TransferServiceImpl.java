@@ -3,7 +3,6 @@ package ci.architectjuniors.kobapay.transmngt.service;
 import java.util.List;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.client.UserWalletClient;
 import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
