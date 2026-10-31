@@ -2,7 +2,6 @@ package ci.architectjuniors.kobapay.transmngt.service;
 
 import java.math.BigDecimal;
 
-import ci.architectjuniors.kobapay.transmngt.client.UserWalletClient;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import lombok.RequiredArgsConstructor;

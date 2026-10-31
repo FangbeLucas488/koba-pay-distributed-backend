@@ -1,4 +1,4 @@
-package ci.architectjuniors.kobapay.transmngt.client;
+package ci.architectjuniors.kobapay.transmngt.service;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -7,10 +7,8 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
-import ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException;
-import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
+import ci.architectjuniors.kobapay.transmngt.configuration.UserWalletClientProperties;
+import ci.architectjuniors.kobapay.transmngt.exception.*;
 import ci.architectjuniors.kobapay.transmngt.model.dto.BalanceChangeRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
 import lombok.extern.slf4j.Slf4j;
