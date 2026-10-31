@@ -1,0 +1,101 @@
+name: koba-pay
+services:
+  # ---------------------------------------------------------------- user-wallet-service
+  user-wallet-db:
+    image: postgres:18
+    container_name: user-wallet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USER_WALLET_DB_NAME}
+      POSTGRES_USER: ${USER_WALLET_DB_USER}
+      POSTGRES_PASSWORD: ${USER_WALLET_DB_PASSWORD}
+    ports:
+      - "${USER_WALLET_DB_PORT}:5432"
+    volumes:
+      - user_wallet_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_WALLET_DB_USER} -d ${USER_WALLET_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+
+  user-wallet-service:
+    build: ./user-wallet-service
+    container_name: user-wallet-service
+    restart: unless-stopped
+    depends_on:
+      user-wallet-db:
+        condition: service_healthy
+    environment:
+      # The database is reached through the Docker network, on its internal port
+      DB_URL: jdbc:postgresql://user-wallet-db:5432/${USER_WALLET_DB_NAME}
+      USER_WALLET_DB_USER: ${USER_WALLET_DB_USER}
+      USER_WALLET_DB_PASSWORD: ${USER_WALLET_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?INTERNAL_API_KEY must be set in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    ports:
+      - "8080:8080"
+
+  # ---------------------------------------------------------------- transaction-management-service
+  transaction-db:
+    image: postgres:18
+    container_name: transaction-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${TRANSACTION_DB_NAME}
+      POSTGRES_USER: ${TRANSACTION_DB_USER}
+      POSTGRES_PASSWORD: ${TRANSACTION_DB_PASSWORD}
+    ports:
+      - "${TRANSACTION_DB_PORT}:5432"
+    volumes:
+      - transaction_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TRANSACTION_DB_USER} -d ${TRANSACTION_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+
+  transaction-management-service:
+    build: ./transaction-management-service
+    container_name: transaction-management-service
+    restart: unless-stopped
+    depends_on:
+      transaction-db:
+        condition: service_healthy
+      user-wallet-service:
+        condition: service_started
+    environment:
+      TRANSACTION_DB_URL: jdbc:postgresql://transaction-db:5432/${TRANSACTION_DB_NAME}
+      TRANSACTION_DB_USER: ${TRANSACTION_DB_USER}
+      TRANSACTION_DB_PASSWORD: ${TRANSACTION_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?INTERNAL_API_KEY must be set in .env}
+      # Inside Docker, "localhost" would be the container itself: use the service name
+      # (the USER_WALLET_BASE_URL value of .env is only meant for running outside Docker)
+      USER_WALLET_BASE_URL: http://user-wallet-service:8080
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    ports:
+      - "8081:8081"
+
+  # ---------------------------------------------------------------- admin
+  adminer:
+    image: adminer:5
+    container_name: koba-pay-adminer
+    restart: unless-stopped
+    depends_on:
+      user-wallet-db:
+        condition: service_healthy
+      transaction-db:
+        condition: service_healthy
+    environment:
+      # Default server only: type "transaction-db" in the login form for the other database
+      ADMINER_DEFAULT_SERVER: user-wallet-db
+    ports:
+      - "${ADMINER_PORT}:8080"
+
+volumes:
+  user_wallet_db_data:
+  transaction_db_data:
