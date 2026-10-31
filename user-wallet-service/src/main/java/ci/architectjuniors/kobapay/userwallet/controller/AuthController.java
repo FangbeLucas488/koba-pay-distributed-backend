@@ -1,0 +1,99 @@
+package ci.architectjuniors.kobapay.userwallet.controller;
+
+import ci.architectjuniors.kobapay.userwallet.configuration.AuthUser;
+import ci.architectjuniors.kobapay.userwallet.exception.ApiError;
+import ci.architectjuniors.kobapay.userwallet.model.dto.*;
+import ci.architectjuniors.kobapay.userwallet.service.AuthService;
+import ci.architectjuniors.kobapay.userwallet.service.UserService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
+@Tag(name = "Auth", description = "Registration, login and session renewal")
+public class AuthController {
+
+    private final AuthService authService;
+    private final UserService userService;
+
+    @Operation(summary = "Register", description = "Creates the account and its wallet (0 XOF), then returns an accessToken and a refreshToken.")
+    @SecurityRequirements
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Account created", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid data", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Phone number or email already in use", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    }
+
+    @Operation(summary = "Login", description = "By phone number or email. Account locked for 15 minutes after 5 failed attempts.")
+    @SecurityRequirements
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Logged in", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid data", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "401", description = "Invalid credentials", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "429", description = "Too many attempts", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PostMapping("/login")
+    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
+
+    @Operation(summary = "Renew the session", description = "Exchanges a valid refreshToken for a new accessToken and a new refreshToken. "
+            + "The old refreshToken becomes unusable: the client must store the new one. "
+            + "Call this when the accessToken has expired (401 response).")
+    @SecurityRequirements // public route: the accessToken is precisely expired at that point
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Session renewed", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "401", description = "Invalid, expired or already used refreshToken: the user must log in again", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PostMapping("/refresh")
+    public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
+        return authService.refresh(request);
+    }
+
+    @Operation(summary = "Logout", description = "Revokes the session. No error if the token is already unknown.")
+    @SecurityRequirements
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Logged out"),
+            @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshRequest request) {
+        authService.logout(request.refreshToken());
+    }
+
+    @Operation(summary = "Profile of the logged-in user")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Profile", content = @Content(schema = @Schema(implementation = UserResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
+    @GetMapping("/me")
+    public UserResponse me(@Parameter(hidden = true) @AuthenticationPrincipal AuthUser user) {
+        return userService.getById(user.id());
+    }
+}
