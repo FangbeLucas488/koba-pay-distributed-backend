@@ -1,0 +1,34 @@
+services:
+  user-wallet-db:
+    image: postgres:18
+    container_name: user-wallet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USER_WALLET_DB_NAME}
+      POSTGRES_USER: ${USER_WALLET_DB_USER}
+      POSTGRES_PASSWORD: ${USER_WALLET_DB_PASSWORD}
+    ports:
+      - "${USER_WALLET_DB_PORT}:5432"
+    volumes:
+      - user_wallet_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_WALLET_DB_USER} -d ${USER_WALLET_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+
+  adminer:
+    image: adminer:5
+    container_name: user-wallet-adminer
+    restart: unless-stopped
+    depends_on:
+      user-wallet-db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: user-wallet-db
+    ports:
+      - "8091:8080"
+
+volumes:
+  user_wallet_db_data:

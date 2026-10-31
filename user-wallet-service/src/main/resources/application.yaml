@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: user-wallet-service
+  config:
+    import:
+      - "optional:file:.env[.properties]"
+      - "optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/user_wallet_db}
+    username: ${USER_WALLET_DB_USER}
+    password: ${USER_WALLET_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-stacktrace: on_param
+
+app:
+  jwt:
+    # Clé de développement (Base64), versionnée donc publique
+    secret: ${JWT_SECRET}
+    expiration: 1h
+    issuer: koba-pay
+  refresh-token:
+    expiration: 30d
+  internal:
+    # Clé partagée avec transaction-management-service pour /internal/** (vide = appels internes refusés)
+    api-key: ${INTERNAL_API_KEY:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG
+    ci.architectjuniors.kobapay.userwallet: DEBUG
+
+koba-pay:
+  api:
+    version: 1.0.0
+    server-url: http://localhost:8080
