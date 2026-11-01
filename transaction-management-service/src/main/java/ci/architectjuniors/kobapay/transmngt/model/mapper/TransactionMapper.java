@@ -7,8 +7,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 /**
- * Entité -> réponse, uniquement à partir des colonnes de la transaction : le propriétaire et la
- * contrepartie sont des copies enregistrées à l'opération, rien n'est lu chez user-wallet-service.
+ * Maps an entity to a response using only transaction columns. Owner and counterparty snapshots are
+ * stored during the operation, so no data is read from user-wallet-service.
  */
 @Mapper(config = MapStructConfig.class)
 public interface TransactionMapper {
@@ -19,8 +19,8 @@ public interface TransactionMapper {
     TransactionResponse toResponse(TransactionEntity transaction);
 
     /**
-     * N'expose que l'identité de l'autre partie, jamais son email ni son solde.
-     * Reste null pour un dépôt ou un retrait simple.
+     * Exposes only the counterparty's identity, never their email or balance.
+     * Returns null for a standalone deposit or withdrawal.
      */
     default TransactionCounterparty toCounterparty(TransactionEntity transaction) {
         if (transaction.getCounterpartyUserId() == null) {

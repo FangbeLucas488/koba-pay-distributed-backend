@@ -33,7 +33,7 @@ public class TransactionServiceImpl implements TransactionService {
     private final WalletMovementExecutor executor;
     private final TransactionMapper mapper;
 
-    /** Pas de @Transactional : une transaction JPA ne doit pas rester ouverte pendant un appel distant. */
+    /** No JPA transaction is held open while calling the remote wallet service. */
     @Override
     public TransactionResponse create(TransactionCreateRequest request) {
         WalletView wallet = userWalletClient.getWallet(request.walletId());
@@ -54,7 +54,7 @@ public class TransactionServiceImpl implements TransactionService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<TransactionResponse> findByWallet(Long walletId, Pageable pageable) {
-        userWalletClient.getWallet(walletId); // 404 si le portefeuille est inconnu
+        userWalletClient.getWallet(walletId); // Validate that the wallet exists before reading its history.
         return PageResponse.from(
                 transactionRepository.findByWalletIdOrderByCreatedAtDesc(walletId, pageable).map(mapper::toResponse));
     }

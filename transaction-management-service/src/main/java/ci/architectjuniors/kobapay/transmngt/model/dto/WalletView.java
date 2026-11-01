@@ -5,9 +5,9 @@ import java.math.BigDecimal;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
- * Portefeuille tel que renvoyé par user-wallet-service ({@code InternalWalletResponse}).
- * Le propriétaire est inclus pour qu'on puisse l'enregistrer dans la transaction (historique,
- * recherche par nom, contrepartie d'un transfert) sans refaire d'appel.
+ * Wallet data returned by user-wallet-service ({@code InternalWalletResponse}).
+ * Owner details are stored with the transaction for history, name search, and counterparty display,
+ * avoiding later remote calls.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record WalletView(

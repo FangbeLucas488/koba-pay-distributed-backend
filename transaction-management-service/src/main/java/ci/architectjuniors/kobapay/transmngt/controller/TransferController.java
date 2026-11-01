@@ -34,6 +34,7 @@ public class TransferController {
 
         private final TransferService transferService;
 
+        /** Transfers money from the authenticated user to the requested recipient. */
         @Operation(summary = "Send money to another KobaPay user", description = "Debits the authenticated user's wallet and credits the wallet of the user owning the given "
                         + "phone number, atomically. The sender is always the authenticated user. "
                         + "The recipient sees a deposit mentioning the sender; the sender sees a withdrawal mentioning "

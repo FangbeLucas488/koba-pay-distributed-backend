@@ -23,6 +23,7 @@ public interface UserService {
     /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException unknown user */
     UserResponse getById(Long id);
 
+    /** Returns a paginated user list filtered by the optional search term and role. */
     PageResponse<UserResponse> findAll(String search, Role role, Pageable pageable);
 
     /**

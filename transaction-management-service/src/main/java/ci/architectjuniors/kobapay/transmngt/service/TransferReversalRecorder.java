@@ -16,14 +16,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Les trois écritures en base d'une annulation de transfert, chacune dans sa transaction courte.
- * Les appels à user-wallet-service se font entre elles, dans {@link TransferReversalServiceImpl}.
+ * Performs the three database writes for a transfer reversal, each in a short transaction.
+ * Calls to user-wallet-service occur between these writes in {@link TransferReversalServiceImpl}.
  *
  * <p>
- * Ancienne approche (monolithe) : verrouiller les deux portefeuilles puis lire. Les portefeuilles
- * sont maintenant dans l'autre service ; on verrouille à la place les lignes du transfert dans NOTRE
- * base. Le verrou n'est tenu que le temps de {@link #claim} : l'annulation est ensuite "réservée" par
- * ses deux lignes PENDING, qui bloquent toute seconde annulation.
+ * The wallets now belong to another service, so this recorder locks the transfer rows in this
+ * database instead. The lock is held only during {@link #claim}; the two PENDING reversal legs
+ * then reserve the operation and prevent a second reversal.
  */
 @Component
 @RequiredArgsConstructor
@@ -39,19 +38,18 @@ public class TransferReversalRecorder {
     private final TransactionRepository transactionRepository;
 
     /**
-     * Les deux jambes de l'annulation (encore PENDING) et les identifiants des deux jambes d'origine.
+     * The two PENDING reversal legs and the IDs of the original transfer legs.
      *
-     * @param recipientDebit retrait chez le destinataire (reprend l'argent)
-     * @param senderRefund   dépôt chez l'expéditeur (le rembourse)
+     * @param recipientDebit debit from the recipient to recover the funds
+     * @param senderRefund   deposit that refunds the sender
      */
     public record ReversalClaim(Long originalDebitId, Long originalCreditId, TransactionEntity recipientDebit,
             TransactionEntity senderRefund) {
     }
 
     /**
-     * Verrouille le transfert, vérifie les règles métier, puis réserve l'annulation en créant ses deux
-     * jambes PENDING, le tout dans une seule transaction : deux administrateurs qui cliquent en même
-     * temps ne peuvent pas réussir tous les deux.
+     * Locks the transfer, checks the business rules, and reserves the reversal by creating both
+     * PENDING legs in one transaction so concurrent requests cannot both succeed.
      */
     @Transactional
     public ReversalClaim claim(UUID transferReference) {
@@ -73,7 +71,7 @@ public class TransferReversalRecorder {
         return new ReversalClaim(debit.getId(), credit.getId(), recipientDebit, senderRefund);
     }
 
-    /** Les deux mouvements ont abouti : on marque le transfert d'origine comme annulé, pour toujours. */
+    /** Marks the original transfer as permanently reversed after both movements succeed. */
     @Transactional
     public void complete(ReversalClaim claim) {
         Instant reversedAt = Instant.now();
@@ -85,13 +83,13 @@ public class TransferReversalRecorder {
         }
     }
 
-    /** Le destinataire n'a plus l'argent : rien n'a bougé, on libère la réservation. */
+    /** Releases the reservation when the recipient's balance cannot cover the reversal. */
     @Transactional
     public void release(ReversalClaim claim) {
         transactionRepository.deleteAllById(List.of(claim.recipientDebit().getId(), claim.senderRefund().getId()));
     }
 
-    /** Règles métier : un transfert abouti, annulé une seule fois, et seulement s'il est la dernière transaction de l'expéditeur. */
+    /** Ensures the successful transfer has not been reversed and is the sender's latest transaction. */
     private void assertReversible(TransactionEntity debit, TransactionEntity credit, UUID transferReference) {
         if (debit.getStatus() != TransactionStatus.SUCCESS || credit.getStatus() != TransactionStatus.SUCCESS) {
             throw new BusinessRuleException(NOT_COMPLETED);

@@ -18,7 +18,7 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
 
     Page<TransactionEntity> findByWalletIdOrderByCreatedAtDesc(Long walletId, Pageable pageable);
 
-    /** Historique d'un utilisateur : lu dans notre colonne user_id, sans appel à user-wallet-service. */
+    /** Reads a user's history from the local {@code user_id} column without calling user-wallet-service. */
     Page<TransactionEntity> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
     Optional<TransactionEntity> findByReference(UUID reference);
@@ -27,7 +27,7 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
 
     boolean existsByReferenceAndUserId(UUID reference, Long userId);
 
-    /** Recherche admin : tout se fait sur nos colonnes (nom du propriétaire copié à la création). */
+    /** Searches local columns for admin queries, using the owner name copied at creation. */
     @Query("""
             SELECT t FROM TransactionEntity t
             WHERE (:type IS NULL OR t.type = :type)
@@ -41,17 +41,16 @@ public interface TransactionRepository extends JpaRepository<TransactionEntity, 
             Pageable pageable);
 
     /**
-     * Les deux jambes d'un transfert, verrouillées en écriture jusqu'à la fin de la transaction
-     * courante : deux annulations simultanées du même transfert se succèdent au lieu de se
-     * croiser. C'est notre propre verrou en base, on ne verrouille rien chez user-wallet-service.
+     * Locks both transfer legs until the current transaction completes, serializing simultaneous
+     * reversals. This lock is local; it does not lock data in user-wallet-service.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM TransactionEntity t WHERE t.transferReference = :transferReference ORDER BY t.id")
     List<TransactionEntity> findAllByTransferReferenceForUpdate(@Param("transferReference") UUID transferReference);
 
-    /** Une annulation (terminée ou en cours) existe déjà pour ce transfert. */
+    /** Checks whether a reversal for this transfer is complete or in progress. */
     boolean existsByReversalOfTransferReference(UUID transferReference);
 
-    /** Transaction la plus récente d'un portefeuille (l'id départage deux horodatages identiques). */
+    /** Finds the latest transaction for a wallet, using the ID to break timestamp ties. */
     Optional<TransactionEntity> findFirstByWalletIdOrderByCreatedAtDescIdDesc(Long walletId);
 }

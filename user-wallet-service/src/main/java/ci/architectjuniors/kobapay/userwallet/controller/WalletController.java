@@ -30,6 +30,7 @@ public class WalletController {
 
         private final WalletService walletService;
 
+        /** Returns a paginated list of wallets for administrators. */
         @Operation(summary = "List wallets", description = "Paginated list of wallets.")
         @ApiResponse(responseCode = "200", description = "Page of wallets")
         @PreAuthorize("hasRole('ADMIN')")
@@ -39,6 +40,7 @@ public class WalletController {
                 return walletService.findAll(pageable);
         }
 
+        /** Returns a wallet to its owner or an administrator. */
         @Operation(summary = "Retrieve a wallet")
         @ApiResponses({
                 @ApiResponse(responseCode = "200", description = "Wallet found", content = @Content(schema = @Schema(implementation = WalletResponse.class))),
@@ -50,6 +52,7 @@ public class WalletController {
                 return walletService.getById(id);
         }
 
+        /** Returns the wallet belonging to the specified user. */
         @Operation(summary = "Retrieve a user's wallet")
         @ApiResponses({
                 @ApiResponse(responseCode = "200", description = "Wallet found", content = @Content(schema = @Schema(implementation = WalletResponse.class))),
@@ -61,6 +64,7 @@ public class WalletController {
                 return walletService.getByUserId(userId);
         }
 
+        /** Returns the current balance of a wallet. */
         @Operation(summary = "Retrieve a wallet's balance")
         @ApiResponses({
                 @ApiResponse(responseCode = "200", description = "Current balance", content = @Content(schema = @Schema(implementation = WalletBalanceResponse.class))),

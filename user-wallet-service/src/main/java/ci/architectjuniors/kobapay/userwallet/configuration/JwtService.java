@@ -54,7 +54,7 @@ public class JwtService {
         return ttl.toSeconds();
     }
 
-    /** Retourne vide pour tout jeton invalide, expiré, falsifié ou mal formé. */
+    /** Returns an empty result for any invalid, expired, forged, or malformed token. */
     public Optional<AuthUser> parse(String token) {
         try {
             var claims = Jwts.parser().verifyWith(key).requireIssuer(issuer).build()

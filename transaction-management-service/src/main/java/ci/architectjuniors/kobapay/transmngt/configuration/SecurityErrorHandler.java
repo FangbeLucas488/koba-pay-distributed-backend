@@ -18,7 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Réponses 401/403 produites par Spring Security (avant d'atteindre les contrôleurs), au format ApiError. */
+/** Formats Spring Security 401/403 responses as ApiError before they reach a controller. */
 @Component
 @RequiredArgsConstructor
 public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {

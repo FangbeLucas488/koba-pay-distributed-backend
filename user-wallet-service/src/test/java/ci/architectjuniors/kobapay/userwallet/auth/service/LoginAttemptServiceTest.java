@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ci.architectjuniors.kobapay.userwallet.service.LoginAttemptService;
 import org.junit.jupiter.api.Test;
 
+/** Verifies the login-attempt threshold and reset behavior. */
 class LoginAttemptServiceTest {
 
     private final LoginAttemptService service = new LoginAttemptService();

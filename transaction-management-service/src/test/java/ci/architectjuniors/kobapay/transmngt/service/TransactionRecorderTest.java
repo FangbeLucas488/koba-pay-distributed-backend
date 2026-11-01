@@ -27,6 +27,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/** Tests transaction-leg persistence and status transitions. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransactionRecorder")
 class TransactionRecorderTest {
@@ -42,7 +43,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("open: enregistre la jambe en PENDING avec propriétaire, montant et description copiés")
+    @DisplayName("open: records a PENDING leg with copied owner, amount, and description")
     void open_shouldSavePendingLeg() {
         when(repository.save(any(TransactionEntity.class))).thenAnswer(call -> call.getArgument(0));
 
@@ -62,7 +63,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("open: une jambe de transfert copie la contrepartie et la référence du transfert")
+    @DisplayName("open: copies the counterparty and transfer reference onto a transfer leg")
     void open_shouldCopyCounterpartyAndTransferReference() {
         UUID transfer = UUID.randomUUID();
         when(repository.save(any(TransactionEntity.class))).thenAnswer(call -> call.getArgument(0));
@@ -79,7 +80,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("open: chaque jambe reçoit sa propre référence (clé d'idempotence)")
+    @DisplayName("open: assigns each leg its own reference as an idempotency key")
     void open_shouldGenerateDistinctReferences() {
         LegDraft draft = LegDraft.regular(awa(), TransactionType.DEPOSIT, AMOUNT, null);
 
@@ -88,7 +89,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("openAll: enregistre toutes les jambes en un seul appel, toutes PENDING")
+    @DisplayName("openAll: records every leg as PENDING in one call")
     void openAll_shouldSaveAllLegsTogether() {
         UUID transfer = UUID.randomUUID();
         when(repository.saveAll(any())).thenAnswer(call -> call.getArgument(0));
@@ -105,7 +106,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("markSuccess: passe en SUCCESS et enregistre le solde obtenu")
+    @DisplayName("markSuccess: sets SUCCESS and records the returned balance")
     void markSuccess_shouldSetStatusAndBalance() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         when(repository.findById(100L)).thenReturn(Optional.of(pending));
@@ -119,7 +120,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("markSuccess: ligne introuvable, IllegalStateException")
+    @DisplayName("markSuccess: throws IllegalStateException when the row is missing")
     void markSuccess_shouldFailWhenRowMissing() {
         when(repository.findById(100L)).thenReturn(Optional.empty());
 
@@ -128,7 +129,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("markReversed: horodate la jambe comme annulée")
+    @DisplayName("markReversed: timestamps the leg as reversed")
     void markReversed_shouldSetReversedAt() {
         TransactionEntity success = leg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS);
         when(repository.findById(100L)).thenReturn(Optional.of(success));
@@ -139,7 +140,7 @@ class TransactionRecorderTest {
     }
 
     @Test
-    @DisplayName("discard: supprime la ligne par son id")
+    @DisplayName("discard: deletes the row by ID")
     void discard_shouldDeleteById() {
         recorder.discard(100L);
 

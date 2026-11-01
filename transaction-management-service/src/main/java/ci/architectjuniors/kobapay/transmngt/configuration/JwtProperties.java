@@ -6,8 +6,8 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.NotBlank;
 
 /**
- * Ce service ne fait que VÉRIFIER les jetons : user-wallet-service les signe avec le même
- * {@code JWT_SECRET} et le même issuer.
+ * This service only verifies tokens. user-wallet-service signs them with the same
+ * {@code JWT_SECRET} and issuer.
  */
 @Validated
 @ConfigurationProperties(prefix = "app.jwt")

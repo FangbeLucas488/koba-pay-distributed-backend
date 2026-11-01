@@ -37,7 +37,7 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
         write(res, HttpStatus.FORBIDDEN, "Accès refusé");
     }
 
-    // Adapte ce corps au format de ton ApiError pour rester cohérent
+    // Keep this response body consistent with the ApiError format.
     private void write(HttpServletResponse res, HttpStatus status, String message) throws IOException {
         res.setStatus(status.value());
         res.setContentType(MediaType.APPLICATION_JSON_VALUE);

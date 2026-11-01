@@ -39,6 +39,7 @@ public interface TransactionService {
     /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException unknown reference */
     TransactionResponse getByReference(UUID reference);
 
+    /** Searches transactions by optional owner details and type. */
     PageResponse<TransactionResponse> findAll(String search, TransactionType type, Pageable pageable);
 
     /**

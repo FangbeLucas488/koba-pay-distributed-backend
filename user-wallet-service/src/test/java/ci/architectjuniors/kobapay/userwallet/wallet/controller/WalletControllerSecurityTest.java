@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
+/** Verifies authentication and ownership rules for wallet endpoints. */
 @WebMvcTest(WalletController.class)
 @EnableConfigurationProperties(JwtProperties.class)
 @Import({ SecurityConfig.class, JwtService.class, SecurityErrorHandler.class, WalletSecurity.class })

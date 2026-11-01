@@ -16,9 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Transfert = saga : deux jambes PENDING, débit puis crédit appliqués à distance, compensation si
- * le crédit est refusé. Volontairement sans @Transactional : aucune transaction JPA ne reste
- * ouverte pendant un appel à user-wallet-service.
+ * A transfer is a saga: two PENDING legs are applied remotely in debit-then-credit order, with
+ * compensation if the credit is refused. No JPA transaction remains open during remote calls.
  */
 @Slf4j
 @Service
@@ -53,12 +52,12 @@ public class TransferServiceImpl implements TransferService {
         return mapper.toResponse(completedDebit);
     }
 
-    /** Refus définitif du débit (solde insuffisant...) : rien n'a bougé, la jambe de crédit est abandonnée. */
+    /** A definitive debit refusal leaves the balance unchanged, so the credit leg is discarded. */
     private TransactionEntity debit(TransactionEntity debitLeg, TransactionEntity creditLeg) {
         try {
             return executor.execute(debitLeg);
         } catch (UserWalletUnavailableException unknownOutcome) {
-            throw unknownOutcome; // les deux jambes restent PENDING
+            throw unknownOutcome; // Both legs remain PENDING.
         } catch (RuntimeException refused) {
             recorder.discard(creditLeg.getId());
             throw refused;

@@ -33,14 +33,14 @@ server:
 
 app:
   jwt:
-    # Clé de développement (Base64), versionnée donc publique
+    # Development key (Base64); it is committed and therefore public.
     secret: ${JWT_SECRET}
     expiration: 1h
     issuer: koba-pay
   refresh-token:
     expiration: 30d
   internal:
-    # Clé partagée avec transaction-management-service pour /internal/** (vide = appels internes refusés)
+    # Shared with transaction-management-service for /internal/**; blank values reject internal calls.
     api-key: ${INTERNAL_API_KEY:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}

@@ -3,12 +3,11 @@ package ci.architectjuniors.kobapay.transmngt.exception;
 import lombok.Getter;
 
 /**
- * user-wallet-service n'a pas pu répondre (injoignable, délai dépassé, erreur 5xx, clé refusée).
+ * user-wallet-service could not respond (unreachable, timeout, 5xx error, or rejected key).
  * <p>
- * Attention : pour un crédit ou un débit, cette exception signifie "résultat inconnu" (le service a
- * peut-être appliqué l'opération avant de ne plus répondre). Il ne faut donc jamais conclure que
- * "rien n'a bougé" : la ligne de transaction reste PENDING et sera rejouée avec la même référence
- * (idempotente côté user-wallet-service).
+ * For a credit or debit, the outcome is unknown because the operation may have been applied before
+ * the service stopped responding. The transaction therefore remains PENDING and can be retried with
+ * the same reference, which is idempotent in user-wallet-service.
  */
 @Getter
 public class UserWalletUnavailableException extends RuntimeException {
@@ -16,7 +15,7 @@ public class UserWalletUnavailableException extends RuntimeException {
     private static final String DEFAULT_MESSAGE = "Le service des portefeuilles est momentanément indisponible, "
             + "veuillez réessayer dans quelques instants";
 
-    /** Faux pour une erreur de configuration (clé refusée) : réessayer ne servirait à rien. */
+    /** Returns false for configuration errors such as a rejected key, which should not be retried. */
     private final boolean retryable;
 
     public UserWalletUnavailableException(Throwable cause) {

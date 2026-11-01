@@ -6,37 +6,37 @@ import java.util.UUID;
 import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
 
 /**
- * Seul point d'accès de ce microservice à user-wallet-service.
- * Les utilisateurs et les portefeuilles n'existent pas dans notre base : tout passe par ici.
+ * The only access point from this service to user-wallet-service.
+ * User and wallet data are not stored in this service's database.
  */
 public interface UserWalletClient {
 
-    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException portefeuille inconnu (404) */
+    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException if the wallet is unknown (404) */
     WalletView getWallet(Long walletId);
 
-    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException aucun portefeuille pour cet utilisateur (404) */
+    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException if the user has no wallet (404) */
     WalletView getWalletByUserId(Long userId);
 
     /**
-     * Le numéro est accepté tel que saisi (0701020304, +225..., 00225...) : user-wallet-service le normalise.
+     * Accepts the phone number as entered; user-wallet-service normalizes it.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException aucun compte KobaPay pour ce numéro (404 distant)
+     * @throws ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException if no KobaPay account matches the number (remote 404)
      */
     WalletView getWalletByPhoneNumber(String phoneNumber);
 
     /**
-     * Crédite le portefeuille et renvoie le nouveau solde. {@code reference} est la clé d'idempotence :
-     * rejouer le même appel ne crédite pas deux fois.
+     * Credits the wallet and returns its new balance. The {@code reference} is an idempotency key,
+     * so replaying the same call does not credit the wallet twice.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException     portefeuille inconnu (404)
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException service injoignable : résultat INCONNU
+     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException if the wallet is unknown (404)
+     * @throws ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException if the service is unreachable and the outcome is unknown
      */
     BigDecimal credit(Long walletId, BigDecimal amount, UUID reference);
 
     /**
-     * Débite le portefeuille et renvoie le nouveau solde. Même contrat d'idempotence que {@link #credit}.
+     * Debits the wallet and returns its new balance, using the same idempotency contract as {@link #credit}.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException solde insuffisant (422)
+     * @throws ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException if the balance is insufficient (422)
      */
     BigDecimal debit(Long walletId, BigDecimal amount, UUID reference);
 }

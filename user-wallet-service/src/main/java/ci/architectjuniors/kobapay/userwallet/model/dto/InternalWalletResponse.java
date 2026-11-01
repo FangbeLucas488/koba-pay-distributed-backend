@@ -5,9 +5,8 @@ import java.math.BigDecimal;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Vue d'un portefeuille destinée aux autres microservices (jamais exposée aux
- * utilisateurs). Contient l'identité minimale du propriétaire pour que le
- * service appelant puisse l'enregistrer sans refaire d'appel.
+ * Internal wallet view for other services; it is never exposed to end users. Includes the owner's
+ * minimal identity so the calling service can persist it without making another request.
  */
 @Schema(description = "Portefeuille vu par un autre microservice")
 public record InternalWalletResponse(

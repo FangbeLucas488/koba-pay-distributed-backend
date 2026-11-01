@@ -18,9 +18,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * API réservée aux autres microservices. Elle n'apparaît pas dans Swagger et n'accepte que les
- * appels portant la clé inter-services (voir {@code InternalApiKeyFilter}) : un jeton JWT
- * d'utilisateur, même ADMIN, ne suffit pas.
+ * Internal wallet API for trusted services. It is hidden from Swagger and requires the shared
+ * service key; a user JWT alone does not grant access.
  */
 @Hidden
 @RestController
@@ -31,28 +30,33 @@ public class InternalWalletController {
 
     private final InternalWalletService internalWalletService;
 
+    /** Returns a wallet by its ID for an internal service. */
     @GetMapping("/{id}")
     public InternalWalletResponse getById(@PathVariable Long id) {
         return internalWalletService.getById(id);
     }
 
+    /** Returns the wallet associated with a user ID. */
     @GetMapping("/by-user/{userId}")
     public InternalWalletResponse getByUserId(@PathVariable Long userId) {
         return internalWalletService.getByUserId(userId);
     }
 
-    // Query param (et non path variable) : le "+" de "+225..." ne survit pas dans une URL
+    // Use a query parameter so the "+" in an international phone number is preserved.
+    /** Returns the wallet associated with a phone number. */
     @GetMapping("/by-phone")
     public InternalWalletResponse getByPhoneNumber(@RequestParam String phoneNumber) {
         return internalWalletService.getByPhoneNumber(phoneNumber);
     }
 
+    /** Applies an idempotent credit to the wallet. */
     @PostMapping("/{id}/credit")
     public InternalWalletResponse credit(@PathVariable Long id,
             @Valid @RequestBody InternalBalanceChangeRequest request) {
         return internalWalletService.credit(id, request.amount(), request.reference());
     }
 
+    /** Applies an idempotent debit to the wallet. */
     @PostMapping("/{id}/debit")
     public InternalWalletResponse debit(@PathVariable Long id,
             @Valid @RequestBody InternalBalanceChangeRequest request) {

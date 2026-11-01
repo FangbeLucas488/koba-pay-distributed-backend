@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Règles "propriétaire de la transaction". Le propriétaire se lit dans la colonne {@code user_id}
- * de notre propre base : aucun appel à user-wallet-service.
+ * Transaction ownership checks use the {@code user_id} column in this service's database,
+ * without calling user-wallet-service.
  */
 @Component("transactionSecurity")
 @RequiredArgsConstructor

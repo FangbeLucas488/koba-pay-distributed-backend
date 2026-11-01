@@ -4,12 +4,12 @@ import org.mapstruct.MapperConfig;
 import org.mapstruct.ReportingPolicy;
 
 /**
- * Réglages communs à tous les mappers MapStruct de ce service.
+ * Shared MapStruct settings for this service's mappers.
  *
  * <ul>
- *   <li>{@code componentModel = "spring"} : les mappers générés sont des beans Spring injectables.</li>
- *   <li>{@code unmappedTargetPolicy = ERROR} : ajouter un champ à un record de réponse sans le mapper
- *       casse la compilation au lieu de renvoyer {@code null} en silence.</li>
+ *   <li>{@code componentModel = "spring"}: generated mappers are injectable Spring beans.</li>
+ *   <li>{@code unmappedTargetPolicy = ERROR}: adding an unmapped response field fails compilation
+ *       instead of silently returning {@code null}.</li>
  * </ul>
  */
 @MapperConfig(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)

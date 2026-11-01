@@ -19,9 +19,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /**
- * Outillage commun aux tests de contrôleurs : MockMvc "standalone" (pas de serveur, pas de base,
- * pas de filtre de sécurité). Les règles {@code @PreAuthorize} ne sont donc pas évaluées ici ;
- * l'utilisateur connecté est simulé pour que {@code @AuthenticationPrincipal} soit résolu.
+ * Shared utilities for controller tests using standalone MockMvc (no server, database, or security
+ * filter). {@code @PreAuthorize} is not evaluated; the authenticated user is supplied so
+ * {@code @AuthenticationPrincipal} can be resolved.
  */
 final class ControllerTestSupport {
 
@@ -49,14 +49,14 @@ final class ControllerTestSupport {
         SecurityContextHolder.clearContext();
     }
 
-    /** Dépôt simple de 5000 XOF sur le portefeuille 1, solde final 15000. */
+    /** Creates a simple 5,000 XOF deposit into wallet 1 with a final balance of 15,000. */
     static TransactionResponse deposit(Long id) {
         return new TransactionResponse(id, REFERENCE, 1L, TransactionType.DEPOSIT, TransactionStatus.SUCCESS,
                 new BigDecimal("5000"), new BigDecimal("15000"), "Dépôt Orange Money", null,
                 null, null, null, null, "Kouassi Awa");
     }
 
-    /** Côté expéditeur d'un transfert de 5000 XOF vers Moussa Traoré. */
+    /** Creates the sender-side transaction for a 5,000 XOF transfer to Moussa Traoré. */
     static TransactionResponse transferDebit(Long id) {
         return new TransactionResponse(id, REFERENCE, 1L, TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS,
                 new BigDecimal("5000"), new BigDecimal("10000"), null, null, TRANSFER_REFERENCE,

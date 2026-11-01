@@ -32,7 +32,7 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Orchestration de l'annulation : réserver, reprendre chez le destinataire, rembourser, finaliser. */
+/** Tests reversal orchestration: claim, debit the recipient, refund the sender, and finalize. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferReversalServiceImpl")
 class TransferReversalServiceImplTest {
@@ -72,7 +72,7 @@ class TransferReversalServiceImplTest {
     }
 
     @Test
-    @DisplayName("reverse: réserve, reprend l'argent au destinataire, rembourse l'expéditeur, finalise, renvoie le remboursement")
+    @DisplayName("reverse: claims the reversal, debits the recipient, refunds the sender, finalizes, and returns the refund")
     void reverse_shouldRunAllStepsInOrder() {
         TransactionEntity debitDone = reversalLeg(200L, moussa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS, awa());
         TransactionEntity refundDone = reversalLeg(201L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS, moussa());
@@ -94,7 +94,7 @@ class TransferReversalServiceImplTest {
     }
 
     @Test
-    @DisplayName("reverse: les règles métier du claim (déjà annulé, pas la dernière...) arrêtent tout")
+    @DisplayName("reverse: stops when claim business rules fail, such as an existing reversal or a non-latest transfer")
     void reverse_shouldStopWhenClaimRefused() {
         when(reversalRecorder.claim(TRANSFER)).thenThrow(new BusinessRuleException("Ce transfert a déjà été annulé"));
 
@@ -104,7 +104,7 @@ class TransferReversalServiceImplTest {
     }
 
     @Test
-    @DisplayName("reverse: le destinataire n'a plus l'argent, la réservation est libérée et rien n'est remboursé")
+    @DisplayName("reverse: releases the claim and does not issue a refund when the recipient lacks funds")
     void reverse_shouldReleaseClaimWhenRecipientCannotPay() {
         when(executor.execute(recipientDebit)).thenThrow(new InsufficientBalanceException("Solde insuffisant"));
 
@@ -117,7 +117,7 @@ class TransferReversalServiceImplTest {
     }
 
     @Test
-    @DisplayName("reverse: reprise à résultat inconnu, la réservation est conservée (PENDING, rejouable)")
+    @DisplayName("reverse: keeps the claim PENDING and retryable when the recipient debit outcome is unknown")
     void reverse_shouldKeepClaimWhenTakeBackOutcomeUnknown() {
         when(executor.execute(recipientDebit)).thenThrow(new UserWalletUnavailableException(null));
 
@@ -129,7 +129,7 @@ class TransferReversalServiceImplTest {
     }
 
     @Test
-    @DisplayName("reverse: remboursement refusé, l'argent repris au destinataire lui est rendu")
+    @DisplayName("reverse: returns the recovered funds to the recipient when the refund is refused")
     void reverse_shouldCompensateRecipientWhenRefundRefused() {
         TransactionEntity debitDone = reversalLeg(200L, moussa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS, awa());
         when(executor.execute(recipientDebit)).thenReturn(debitDone);
@@ -142,7 +142,7 @@ class TransferReversalServiceImplTest {
     }
 
     @Test
-    @DisplayName("reverse: remboursement à résultat inconnu, pas de compensation ni de finalisation")
+    @DisplayName("reverse: does not compensate or finalize when the refund outcome is unknown")
     void reverse_shouldNotCompensateWhenRefundOutcomeUnknown() {
         TransactionEntity debitDone = reversalLeg(200L, moussa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS, awa());
         when(executor.execute(recipientDebit)).thenReturn(debitDone);

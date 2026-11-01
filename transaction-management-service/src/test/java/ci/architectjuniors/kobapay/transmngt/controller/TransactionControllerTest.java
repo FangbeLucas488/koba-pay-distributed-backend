@@ -46,9 +46,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Tests de {@link TransactionController} : statuts HTTP, en-têtes (Location, Retry-After),
- * type de contenu, forme du JSON et conversion des paramètres. Le service est un mock : aucune
- * logique métier n'est testée ici.
+ * Tests {@link TransactionController} HTTP statuses, headers (Location, Retry-After), content
+ * types, JSON shapes, and parameter conversion. The service is mocked, so business logic is not
+ * tested here.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransactionController")
@@ -77,7 +77,7 @@ class TransactionControllerTest {
     // ------------------------------------------------------------------ POST /transactions
 
     @Test
-    @DisplayName("POST: 201, en-tête Location vers la ressource créée et corps JSON")
+    @DisplayName("POST: 201 with a Location header for the created resource and a JSON body")
     void create_shouldReturn201WithLocation() throws Exception {
         when(transactionService.create(any(TransactionCreateRequest.class))).thenReturn(deposit(100L));
 
@@ -97,7 +97,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("POST: le corps JSON est bien converti en TransactionCreateRequest")
+    @DisplayName("POST: converts the JSON body to TransactionCreateRequest")
     void create_shouldBindRequestBody() throws Exception {
         when(transactionService.create(any())).thenReturn(deposit(100L));
 
@@ -113,7 +113,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 400 avec fieldErrors si le montant est nul, décimal ou le type absent")
+    @DisplayName("POST: 400 with fieldErrors when the amount is null or decimal, or the type is missing")
     void create_shouldReturn400WhenInvalid() throws Exception {
         mockMvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"walletId\":1,\"amount\":0.5}"))
@@ -128,7 +128,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 400 si le JSON est mal formé ou si le type est inconnu")
+    @DisplayName("POST: 400 when the JSON is malformed or the type is unknown")
     void create_shouldReturn400WhenBodyUnreadable() throws Exception {
         mockMvc.perform(post(BASE).contentType(MediaType.APPLICATION_JSON).content("{pas du json"))
                 .andExpect(status().isBadRequest())
@@ -141,14 +141,14 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 415 si le Content-Type n'est pas JSON")
+    @DisplayName("POST: 415 when the Content-Type is not JSON")
     void create_shouldReturn415WhenNotJson() throws Exception {
         mockMvc.perform(post(BASE).contentType(MediaType.TEXT_PLAIN).content("x"))
                 .andExpect(status().isUnsupportedMediaType());
     }
 
     @Test
-    @DisplayName("POST: 404 si le portefeuille n'existe pas")
+    @DisplayName("POST: 404 when the wallet does not exist")
     void create_shouldReturn404WhenWalletUnknown() throws Exception {
         when(transactionService.create(any())).thenThrow(new ResourceNotFoundException("Portefeuille", 9L));
 
@@ -159,7 +159,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 422 si le solde est insuffisant")
+    @DisplayName("POST: 422 when the balance is insufficient")
     void create_shouldReturn422WhenInsufficientBalance() throws Exception {
         when(transactionService.create(any())).thenThrow(
                 new InsufficientBalanceException(new BigDecimal("100"), new BigDecimal("5000")));
@@ -172,7 +172,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 503 avec en-tête Retry-After si user-wallet-service est indisponible")
+    @DisplayName("POST: 503 with a Retry-After header when user-wallet-service is unavailable")
     void create_shouldReturn503WithRetryAfter() throws Exception {
         when(transactionService.create(any())).thenThrow(new UserWalletUnavailableException(new RuntimeException()));
 
@@ -186,7 +186,7 @@ class TransactionControllerTest {
     // ------------------------------------------------------------------ GET /transactions
 
     @Test
-    @DisplayName("GET /transactions: 200, page JSON et paramètres search/type/pagination transmis au service")
+    @DisplayName("GET /transactions: 200 with a JSON page and search, type, and pagination passed to the service")
     void findAll_shouldPassFiltersAndPageable() throws Exception {
         when(transactionService.findAll(any(), any(), any(Pageable.class)))
                 .thenReturn(new PageResponse<>(List.of(deposit(100L)), 1, 5, 11, 3));
@@ -207,7 +207,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("GET /transactions: pagination par défaut (20 éléments, tri par date décroissante) et filtres absents")
+    @DisplayName("GET /transactions: defaults to 20 items sorted by descending date when filters are absent")
     void findAll_shouldUseDefaults() throws Exception {
         when(transactionService.findAll(any(), any(), any())).thenReturn(new PageResponse<>(List.of(), 0, 20, 0, 0));
 
@@ -221,17 +221,17 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("GET /transactions: 400 si le type de filtre est inconnu")
+    @DisplayName("GET /transactions: 400 when the filter type is unknown")
     void findAll_shouldReturn400WhenTypeInvalid() throws Exception {
         mockMvc.perform(get(BASE).param("type", "VIREMENT"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Paramètre 'type' invalide"));
     }
 
-    // ------------------------------------------------------------------ GET /me et /wallet/{id}
+    // ------------------------------------------------------------------ GET /me and /wallet/{id}
 
     @Test
-    @DisplayName("GET /me: utilise l'identifiant de l'utilisateur authentifié, jamais un paramètre de la requête")
+    @DisplayName("GET /me: uses the authenticated user's ID, never a request parameter")
     void findMine_shouldUseAuthenticatedUser() throws Exception {
         ControllerTestSupport.authenticateAs(42L, Role.USER);
         when(transactionService.findByUser(eq(42L), any(Pageable.class)))
@@ -245,7 +245,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("GET /wallet/{walletId}: 200 et historique du portefeuille")
+    @DisplayName("GET /wallet/{walletId}: 200 with the wallet history")
     void findByWallet_shouldReturnPage() throws Exception {
         when(transactionService.findByWallet(eq(1L), any(Pageable.class)))
                 .thenReturn(new PageResponse<>(List.of(deposit(100L)), 0, 20, 1, 1));
@@ -256,7 +256,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("GET /wallet/{walletId}: 404 si le portefeuille est inconnu, 400 si l'id n'est pas un nombre")
+    @DisplayName("GET /wallet/{walletId}: 404 for an unknown wallet and 400 for a non-numeric ID")
     void findByWallet_shouldMapErrors() throws Exception {
         when(transactionService.findByWallet(eq(99L), any())).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
@@ -265,10 +265,10 @@ class TransactionControllerTest {
                 .andExpect(jsonPath("$.message").value("Paramètre 'walletId' invalide"));
     }
 
-    // ------------------------------------------------------------------ GET /{id} et /reference/{ref}
+    // ------------------------------------------------------------------ GET /{id} and /reference/{ref}
 
     @Test
-    @DisplayName("GET /{id}: 200 avec la contrepartie à null pour un dépôt simple")
+    @DisplayName("GET /{id}: 200 with a null counterparty for a standalone deposit")
     void getById_shouldReturn200() throws Exception {
         when(transactionService.getById(100L)).thenReturn(deposit(100L));
 
@@ -279,7 +279,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("GET /{id}: 404 si la transaction n'existe pas, 400 si l'id est invalide")
+    @DisplayName("GET /{id}: 404 when the transaction does not exist and 400 for an invalid ID")
     void getById_shouldMapErrors() throws Exception {
         when(transactionService.getById(99L)).thenThrow(new ResourceNotFoundException("Transaction", 99L));
 
@@ -291,7 +291,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("GET /reference/{reference}: 200, 404 si inconnue, 400 si ce n'est pas un UUID")
+    @DisplayName("GET /reference/{reference}: 200 when found, 404 when unknown, and 400 for a non-UUID")
     void getByReference_shouldMapResults() throws Exception {
         UUID unknown = UUID.randomUUID();
         when(transactionService.getByReference(REFERENCE)).thenReturn(deposit(100L));
@@ -309,7 +309,7 @@ class TransactionControllerTest {
     // ------------------------------------------------------------------ PATCH /{id}
 
     @Test
-    @DisplayName("PATCH /{id}: 200 et la description est transmise au service")
+    @DisplayName("PATCH /{id}: 200 and passes the description to the service")
     void updateDescription_shouldReturn200() throws Exception {
         when(transactionService.updateDescription(eq(100L), any(TransactionUpdateRequest.class)))
                 .thenReturn(deposit(100L));
@@ -325,7 +325,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("PATCH /{id}: 400 si la description dépasse 255 caractères, 404 si la transaction est inconnue")
+    @DisplayName("PATCH /{id}: 400 when the description exceeds 255 characters and 404 when the transaction is unknown")
     void updateDescription_shouldMapErrors() throws Exception {
         String tooLong = "x".repeat(256);
         mockMvc.perform(patch(BASE + "/100").contentType(MediaType.APPLICATION_JSON)
@@ -343,7 +343,7 @@ class TransactionControllerTest {
     // ------------------------------------------------------------------ DELETE /{id}
 
     @Test
-    @DisplayName("DELETE /{id}: 204 sans corps")
+    @DisplayName("DELETE /{id}: 204 with no body")
     void delete_shouldReturn204() throws Exception {
         mockMvc.perform(delete(BASE + "/100"))
                 .andExpect(status().isNoContent())
@@ -353,7 +353,7 @@ class TransactionControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /{id}: 409 si la transaction est SUCCESS, 404 si elle est inconnue")
+    @DisplayName("DELETE /{id}: 409 for a SUCCESS transaction and 404 when it is unknown")
     void delete_shouldMapErrors() throws Exception {
         org.mockito.Mockito.doThrow(new BusinessRuleException("Une transaction aboutie (SUCCESS) est immuable"))
                 .when(transactionService).delete(100L);

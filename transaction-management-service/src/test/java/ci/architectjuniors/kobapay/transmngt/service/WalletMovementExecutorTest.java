@@ -26,7 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Traduction du résultat d'un appel distant en état de transaction : succès, refus définitif, résultat inconnu. */
+/** Tests how remote call outcomes map to transaction status: success, refusal, or unknown. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("WalletMovementExecutor")
 class WalletMovementExecutorTest {
@@ -44,7 +44,7 @@ class WalletMovementExecutorTest {
     }
 
     @Test
-    @DisplayName("DEPOSIT: appelle credit avec la référence de la jambe puis la marque SUCCESS avec le solde obtenu")
+    @DisplayName("DEPOSIT: calls credit with the leg reference and marks it SUCCESS with the returned balance")
     void execute_shouldCreditDeposit() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         TransactionEntity done = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
@@ -57,7 +57,7 @@ class WalletMovementExecutorTest {
     }
 
     @Test
-    @DisplayName("WITHDRAWAL: appelle debit avec la référence de la jambe puis la marque SUCCESS")
+    @DisplayName("WITHDRAWAL: calls debit with the leg reference and marks it SUCCESS")
     void execute_shouldDebitWithdrawal() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.PENDING);
         TransactionEntity done = leg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS);
@@ -70,7 +70,7 @@ class WalletMovementExecutorTest {
     }
 
     @Test
-    @DisplayName("refus définitif: la ligne est supprimée et l'exception remonte")
+    @DisplayName("definitive refusal: deletes the row and propagates the exception")
     void execute_shouldDiscardLegOnRefusal() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.PENDING);
         when(client.debit(1L, AMOUNT, pending.getReference())).thenThrow(new InsufficientBalanceException("Solde insuffisant"));
@@ -82,7 +82,7 @@ class WalletMovementExecutorTest {
     }
 
     @Test
-    @DisplayName("portefeuille inconnu (404): traité comme un refus, la ligne est supprimée")
+    @DisplayName("unknown wallet (404): treats the response as a refusal and deletes the row")
     void execute_shouldDiscardLegWhenWalletUnknown() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         when(client.credit(1L, AMOUNT, pending.getReference())).thenThrow(new ResourceNotFoundException("Portefeuille", 1L));
@@ -93,7 +93,7 @@ class WalletMovementExecutorTest {
     }
 
     @Test
-    @DisplayName("service injoignable: résultat inconnu, la ligne reste PENDING (ni supprimée, ni finalisée)")
+    @DisplayName("unreachable service: keeps the row PENDING after an unknown outcome")
     void execute_shouldKeepPendingWhenOutcomeUnknown() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         when(client.credit(1L, AMOUNT, pending.getReference())).thenThrow(new UserWalletUnavailableException(null));

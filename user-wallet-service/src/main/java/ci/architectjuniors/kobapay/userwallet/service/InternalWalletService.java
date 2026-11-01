@@ -6,38 +6,38 @@ import java.util.UUID;
 import ci.architectjuniors.kobapay.userwallet.model.dto.InternalWalletResponse;
 
 /**
- * Opérations réservées aux autres microservices (appelées via {@code /internal/**}).
- * transaction-management-service y lit les portefeuilles et y modifie les soldes.
+ * Operations reserved for other services through {@code /internal/**}. The transaction-management
+ * service uses this API to read wallets and update balances.
  */
 public interface InternalWalletService {
 
-    /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException portefeuille inconnu */
+    /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException unknown wallet */
     InternalWalletResponse getById(Long id);
 
-    /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException aucun portefeuille pour cet utilisateur */
+    /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException no wallet found for this user */
     InternalWalletResponse getByUserId(Long userId);
 
     /**
-     * Le numéro est accepté dans tous les formats ivoiriens (0701020304, +225..., 00225...).
+     * Accepts Ivorian phone numbers in local and international formats.
      *
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException aucun portefeuille pour ce numéro
+     * @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException no wallet found for this phone number
      */
     InternalWalletResponse getByPhoneNumber(String phoneNumber);
 
     /**
-     * Crédite le portefeuille. Idempotent sur {@code reference} : un rejeu renvoie le résultat du
-     * premier appel sans toucher au solde.
+     * Credits the wallet. Replaying the same {@code reference} returns the original result without
+     * changing the balance.
      *
-     * @return le portefeuille ; {@code balance} est le solde juste après ce mouvement
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException portefeuille inconnu
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.BusinessRuleException     référence déjà utilisée pour une autre opération
+     * @return the wallet with its balance immediately after this movement
+     * @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException unknown wallet
+     * @throws ci.architectjuniors.kobapay.userwallet.exception.BusinessRuleException     reference already used for a different operation
      */
     InternalWalletResponse credit(Long id, BigDecimal amount, UUID reference);
 
     /**
-     * Débite le portefeuille. Même contrat d'idempotence que {@link #credit}.
+     * Debits the wallet with the same idempotency contract as {@link #credit}.
      *
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.InsufficientBalanceException solde insuffisant
+     * @throws ci.architectjuniors.kobapay.userwallet.exception.InsufficientBalanceException insufficient balance
      */
     InternalWalletResponse debit(Long id, BigDecimal amount, UUID reference);
 }

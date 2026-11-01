@@ -21,14 +21,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Une ligne = un mouvement sur UN portefeuille. Un transfert en produit deux (retrait chez
- * l'expéditeur, dépôt chez le destinataire) qui partagent la même {@code transferReference}.
+ * Each row represents one movement on one wallet. A transfer creates two rows (a sender withdrawal
+ * and a recipient deposit) that share the same {@code transferReference}.
  *
  * <p>
- * Aucune relation JPA vers les utilisateurs ou les portefeuilles : ils vivent dans la base de
- * user-wallet-service. On garde leurs identifiants, plus une COPIE (instantané) des noms au
- * moment de l'opération. Ainsi l'historique, la recherche par nom et l'affichage de la
- * contrepartie fonctionnent sans appel distant, même si user-wallet-service est arrêté.
+ * There are no JPA relationships to users or wallets because they belong to user-wallet-service.
+ * Their IDs and a snapshot of their names are stored at the time of the operation, allowing history,
+ * name search, and counterparty display without a remote call.
  */
 @Entity
 @Table(name = "transactions", indexes = {
@@ -36,7 +35,7 @@ import lombok.Setter;
         @Index(name = "idx_transactions_user_created", columnList = "user_id, created_at DESC"),
         @Index(name = "idx_transactions_transfer_reference", columnList = "transfer_reference")
 }, uniqueConstraints = {
-        // Garde-fou en base : un transfert ne peut avoir qu'une seule annulation (une jambe par type)
+        // Database guard: a transfer can have only one reversal leg per transaction type.
         @UniqueConstraint(name = "uk_transactions_reversal_leg", columnNames = { "reversal_of_transfer_reference", "type" })
 })
 @Getter
@@ -50,18 +49,18 @@ public class TransactionEntity {
     private Long id;
 
     /**
-     * Référence publique ET clé d'idempotence des appels à user-wallet-service : générée dès la
-     * création de l'objet, donc identique à chaque nouvelle tentative de la même ligne.
+     * Public reference and idempotency key for user-wallet-service calls, generated when the object
+     * is created and reused for every retry of the same row.
      */
     @Column(nullable = false, unique = true, updatable = false)
     private UUID reference = UUID.randomUUID();
 
-    // Ids simples : wallets et users vivent dans la base de user-wallet-service
+    // Store IDs only; wallets and users belong to user-wallet-service.
     @Column(name = "wallet_id", nullable = false)
     private Long walletId;
 
-    // Propriétaire du portefeuille, copié à la création. Permet de filtrer "mes transactions"
-    // et de retrouver la dernière transaction d'un utilisateur sans appeler l'autre service.
+    // Wallet owner copied at creation to filter the user's transactions and find their latest
+    // transaction without calling the other service.
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long userId;
 
@@ -82,22 +81,22 @@ public class TransactionEntity {
     @Column(nullable = false, precision = 19, scale = 0)
     private BigDecimal amount;
 
-    /** Vide tant que la transaction est PENDING : le solde n'est connu qu'après la réponse de user-wallet-service. */
+    /** Remains empty while PENDING because the balance is known only after user-wallet-service responds. */
     @Column(name = "balance_after", precision = 19, scale = 0)
     private BigDecimal balanceAfter;
 
     @Column(length = 255)
     private String description;
 
-    /** Renseigné sur les deux jambes d'un transfert une fois annulé. Null sinon. */
+    /** Set on both transfer legs after reversal; null otherwise. */
     @Column(name = "reversed_at")
     private Instant reversedAt;
 
-    /** Renseigné uniquement sur les jambes créées par une annulation : référence du transfert annulé. */
+    /** Set only on reversal legs; identifies the transfer being reversed. */
     @Column(name = "reversal_of_transfer_reference")
     private UUID reversalOfTransferReference;
 
-    // ---- Autre partie d'un transfert (instantané). Tout est null pour un dépôt/retrait simple.
+    // ---- Transfer counterparty snapshot. All fields are null for standalone deposits or withdrawals.
 
     @Column(name = "counterparty_wallet_id")
     private Long counterpartyWalletId;
@@ -114,7 +113,7 @@ public class TransactionEntity {
     @Column(name = "counterparty_phone_number", length = 14)
     private String counterpartyPhoneNumber;
 
-    /** Partagée par les deux jambes d'un transfert. Null pour un dépôt/retrait simple. */
+    /** Shared by both legs of a transfer; null for a standalone deposit or withdrawal. */
     @Column(name = "transfer_reference")
     private UUID transferReference;
 

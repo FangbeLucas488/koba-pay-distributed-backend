@@ -8,7 +8,7 @@ public class InsufficientBalanceException extends RuntimeException {
         super("Solde insuffisant : solde actuel %s XOF, montant demandé %s XOF".formatted(balance, amount));
     }
 
-    /** Message déjà rédigé par user-wallet-service (le solde y est connu, pas ici). */
+    /** Uses the message from user-wallet-service, which has access to the balance. */
     public InsufficientBalanceException(String message) {
         super(message);
     }

@@ -31,7 +31,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Règles métier de l'annulation d'un transfert et écritures de réservation / finalisation / libération. */
+/** Tests transfer-reversal rules and claim, completion, and release persistence operations. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferReversalRecorder")
 class TransferReversalRecorderTest {
@@ -53,7 +53,7 @@ class TransferReversalRecorderTest {
         credit = transferLeg(11L, moussa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS, awa(), TRANSFER);
     }
 
-    /** Transfert verrouillé, jambes présentes, aucune annulation existante, débit = dernière transaction de l'expéditeur. */
+    /** Locks the transfer legs, verifies no reversal exists, and makes the sender's debit the latest transaction. */
     private void givenReversibleTransfer() {
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit, credit));
         when(repository.existsByReversalOfTransferReference(TRANSFER)).thenReturn(false);
@@ -63,7 +63,7 @@ class TransferReversalRecorderTest {
     // ------------------------------------------------------------------ claim
 
     @Test
-    @DisplayName("claim: transfert réversible, crée deux jambes PENDING inverses liées par une nouvelle référence")
+    @DisplayName("claim: creates two linked inverse PENDING legs for a reversible transfer")
     void claim_shouldCreateTwoPendingReversalLegs() {
         givenReversibleTransfer();
         when(repository.save(any(TransactionEntity.class))).thenAnswer(call -> call.getArgument(0));
@@ -95,7 +95,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: transfert inconnu, ResourceNotFoundException")
+    @DisplayName("claim: throws ResourceNotFoundException for an unknown transfer")
     void claim_shouldFailWhenTransferUnknown() {
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of());
 
@@ -104,7 +104,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: une seule jambe retrouvée (transfert incomplet), refus")
+    @DisplayName("claim: rejects a transfer with only one leg")
     void claim_shouldRefuseWhenLegMissing() {
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit));
 
@@ -115,7 +115,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: une jambe encore PENDING (transfert non terminé), refus")
+    @DisplayName("claim: rejects a transfer with a PENDING leg")
     void claim_shouldRefuseWhenLegNotSuccess() {
         credit.setStatus(TransactionStatus.PENDING);
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit, credit));
@@ -127,7 +127,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: on ne peut pas annuler une annulation")
+    @DisplayName("claim: does not allow reversing a reversal")
     void claim_shouldRefuseReversalOfReversal() {
         debit.setReversalOfTransferReference(UUID.randomUUID());
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit, credit));
@@ -138,7 +138,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: transfert déjà annulé (reversedAt posé), refus")
+    @DisplayName("claim: rejects a transfer that has already been reversed")
     void claim_shouldRefuseWhenAlreadyReversed() {
         debit.setReversedAt(java.time.Instant.now());
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit, credit));
@@ -149,7 +149,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: une annulation est déjà en cours (jambes de réservation existantes), refus")
+    @DisplayName("claim: rejects a transfer with an existing reversal claim")
     void claim_shouldRefuseWhenReversalInProgress() {
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit, credit));
         when(repository.existsByReversalOfTransferReference(TRANSFER)).thenReturn(true);
@@ -161,7 +161,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("claim: seule la dernière transaction de l'expéditeur peut être annulée")
+    @DisplayName("claim: only the sender's latest transaction can be reversed")
     void claim_shouldRefuseWhenNotLastTransaction() {
         TransactionEntity later = leg(50L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
         when(repository.findAllByTransferReferenceForUpdate(TRANSFER)).thenReturn(List.of(debit, credit));
@@ -177,7 +177,7 @@ class TransferReversalRecorderTest {
     // ------------------------------------------------------------------ complete / release
 
     @Test
-    @DisplayName("complete: horodate les deux jambes d'origine comme annulées")
+    @DisplayName("complete: timestamps both original legs as reversed")
     void complete_shouldMarkBothOriginalLegsReversed() {
         ReversalClaim claim = new ReversalClaim(10L, 11L, leg(200L, moussa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS),
                 leg(201L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS));
@@ -191,7 +191,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("complete: jambe d'origine disparue, IllegalStateException")
+    @DisplayName("complete: throws IllegalStateException when an original leg is missing")
     void complete_shouldFailWhenOriginalLegMissing() {
         ReversalClaim claim = new ReversalClaim(10L, 11L, leg(200L, moussa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS),
                 leg(201L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS));
@@ -201,7 +201,7 @@ class TransferReversalRecorderTest {
     }
 
     @Test
-    @DisplayName("release: supprime les deux jambes de réservation")
+    @DisplayName("release: deletes both claim legs")
     void release_shouldDeleteReservationLegs() {
         ReversalClaim claim = new ReversalClaim(10L, 11L, leg(200L, moussa(), TransactionType.WITHDRAWAL, TransactionStatus.PENDING),
                 leg(201L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING));

@@ -1,6 +1,6 @@
 package ci.architectjuniors.kobapay.transmngt.configuration;
 
-/** Rôle lu dans le jeton JWT émis par user-wallet-service. Doit rester identique à son enum Role. */
+/** Role read from the JWT issued by user-wallet-service; it must match that service's Role enum. */
 public enum Role {
     USER, ADMIN
 }

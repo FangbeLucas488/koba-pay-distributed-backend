@@ -40,6 +40,7 @@ public class TransactionController {
 
     private final TransactionService transactionService;
 
+    /** Creates a transaction for the wallet specified in the request. */
     @Operation(summary = "Create a transaction",
             description = "Records a deposit or withdrawal and updates the wallet balance.")
     @ApiResponses({
@@ -63,6 +64,7 @@ public class TransactionController {
         return ResponseEntity.created(location).body(created);
     }
 
+    /** Creates a transaction for the authenticated user's wallet. */
     @Operation(summary = "Deposit or withdraw on my own wallet",
             description = "Records a deposit or withdrawal on the wallet of the authenticated user.")
     @ApiResponses({
@@ -86,6 +88,7 @@ public class TransactionController {
         return ResponseEntity.created(location).body(created);
     }
 
+    /** Searches all transactions using optional filters and pagination. */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public PageResponse<TransactionResponse> findAll(
@@ -97,6 +100,7 @@ public class TransactionController {
         return transactionService.findAll(search, type, pageable);
     }
 
+    /** Returns the authenticated user's transaction history. */
     @Operation(summary = "My transaction history", description = "Transactions of the authenticated user, newest first.")
     @GetMapping("/me")
     public PageResponse<TransactionResponse> findMine(
@@ -105,6 +109,7 @@ public class TransactionController {
         return transactionService.findByUser(currentUser.id(), pageable);
     }
 
+    /** Returns the transaction history for the specified wallet. */
     @Operation(summary = "Transaction history of a wallet")
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/wallet/{walletId}")
@@ -113,6 +118,7 @@ public class TransactionController {
         return transactionService.findByWallet(walletId, pageable);
     }
 
+    /** Returns a transaction by its database ID. */
     @Operation(summary = "Retrieve a transaction by ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Transaction found",
@@ -126,6 +132,7 @@ public class TransactionController {
         return transactionService.getById(id);
     }
 
+    /** Returns a transaction by its public reference. */
     @Operation(summary = "Retrieve a transaction by public reference (UUID)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Transaction found",
@@ -141,6 +148,7 @@ public class TransactionController {
         return transactionService.getByReference(reference);
     }
 
+    /** Updates the description of a transaction. */
     @Operation(summary = "Update a transaction description",
             description = "Only the description can be modified; the amount, type, and balance are immutable.")
     @ApiResponses({
@@ -158,6 +166,7 @@ public class TransactionController {
         return transactionService.updateDescription(id, request);
     }
 
+    /** Deletes a transaction that has not completed successfully. */
     @Operation(summary = "Delete an unsuccessful transaction",
             description = "Allowed only for PENDING and FAILED statuses.")
     @ApiResponses({

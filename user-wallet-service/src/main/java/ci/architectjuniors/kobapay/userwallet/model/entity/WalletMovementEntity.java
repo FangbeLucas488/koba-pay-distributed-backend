@@ -18,12 +18,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * Journal des mouvements de solde demandés par transaction-management-service.
+ * Records balance movements requested by transaction-management-service.
  *
- * <p>
- * La {@code reference} est la clé d'idempotence : si l'appelant rejoue le même
- * appel (timeout, nouvelle tentative), le solde n'est pas modifié une seconde
- * fois et le solde obtenu lors du premier appel est renvoyé.
+ * <p>The {@code reference} is the idempotency key. Replaying a request after a timeout or retry
+ * returns the original result without applying the balance change a second time.
  */
 @Entity
 @Table(name = "wallet_movements", indexes = {
@@ -40,7 +38,7 @@ public class WalletMovementEntity {
     @Column(nullable = false, unique = true, updatable = false)
     private UUID reference;
 
-    // Id simple : le journal ne sert qu'à rejouer une réponse, pas à naviguer
+    // Store only the ID; this log replays responses rather than navigating relationships.
     @Column(name = "wallet_id", nullable = false, updatable = false)
     private Long walletId;
 

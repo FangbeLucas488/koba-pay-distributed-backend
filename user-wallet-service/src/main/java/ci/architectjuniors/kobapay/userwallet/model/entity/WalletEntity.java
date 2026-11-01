@@ -21,7 +21,7 @@ public class WalletEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // XOF n'a pas de centimes : scale 0
+    // XOF has no fractional units, so the scale is 0.
     @Column(nullable = false, precision = 19, scale = 0)
     private BigDecimal balance = BigDecimal.ZERO;
 
@@ -32,8 +32,7 @@ public class WalletEntity {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private UserEntity user;
 
-    // Verrouillage optimiste : protège contre les mises à jour concurrentes du
-    // solde
+    // Optimistic locking prevents concurrent balance updates from overwriting each other.
     @Version
     private Long version;
 

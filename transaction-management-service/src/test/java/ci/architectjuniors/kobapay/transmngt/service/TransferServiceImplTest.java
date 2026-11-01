@@ -35,7 +35,7 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Saga du transfert : débit, crédit, compensation. Tous les collaborateurs sont des mocks. */
+/** Tests transfer debit, credit, and compensation behavior using mocked collaborators. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferServiceImpl")
 class TransferServiceImplTest {
@@ -66,7 +66,7 @@ class TransferServiceImplTest {
         creditLeg = transferLeg(101L, moussa(), TransactionType.DEPOSIT, TransactionStatus.PENDING, awa(), UUID.randomUUID());
     }
 
-    /** Wallets résolus et jambes ouvertes : le point de départ de tous les scénarios qui dépassent les vérifications. */
+    /** Resolves both wallets and opens both legs for scenarios that pass validation. */
     private void givenLegsOpened() {
         when(userWalletClient.getWalletByUserId(SENDER_USER_ID)).thenReturn(awa());
         when(userWalletClient.getWalletByPhoneNumber("0712345678")).thenReturn(moussa());
@@ -74,7 +74,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: ouvre deux jambes liées, débite puis crédite, et renvoie la jambe de l'expéditeur")
+    @DisplayName("transfer: opens two linked legs, debits then credits, and returns the sender leg")
     void transfer_shouldDebitThenCredit() {
         givenLegsOpened();
         TransactionEntity debitDone = transferLeg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS, moussa(), UUID.randomUUID());
@@ -94,7 +94,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: les deux jambes décrivent bien débit/crédit, montant, contrepartie et référence commune")
+    @DisplayName("transfer: both legs contain the expected debit or credit, amount, counterparty, and shared reference")
     void transfer_shouldDescribeBothLegs() {
         givenLegsOpened();
         when(executor.execute(any())).thenReturn(debitLeg);
@@ -124,7 +124,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: le destinataire est cherché par son numéro tel que saisi (user-wallet-service le normalise)")
+    @DisplayName("transfer: looks up the recipient using the entered phone number for user-wallet-service to normalize")
     void transfer_shouldLookUpRecipientByRawPhone() {
         givenLegsOpened();
         when(executor.execute(any())).thenReturn(debitLeg);
@@ -136,7 +136,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: refuse un transfert à soi-même avant toute écriture")
+    @DisplayName("transfer: rejects a transfer to oneself before any write")
     void transfer_shouldRejectSelfTransfer() {
         when(userWalletClient.getWalletByUserId(SENDER_USER_ID)).thenReturn(awa());
         when(userWalletClient.getWalletByPhoneNumber("0712345678")).thenReturn(awa());
@@ -149,7 +149,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: destinataire inconnu, aucune écriture")
+    @DisplayName("transfer: performs no writes for an unknown recipient")
     void transfer_shouldStopWhenRecipientUnknown() {
         when(userWalletClient.getWalletByUserId(SENDER_USER_ID)).thenReturn(awa());
         when(userWalletClient.getWalletByPhoneNumber("0712345678"))
@@ -161,7 +161,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: débit refusé (solde insuffisant), la jambe de crédit est abandonnée et le crédit jamais tenté")
+    @DisplayName("transfer: on debit refusal, discards the credit leg and never attempts the credit")
     void transfer_shouldDiscardCreditLegWhenDebitRefused() {
         givenLegsOpened();
         when(executor.execute(debitLeg)).thenThrow(new InsufficientBalanceException("Solde insuffisant"));
@@ -175,7 +175,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: débit à résultat inconnu, les deux jambes restent PENDING (rien n'est abandonné ni compensé)")
+    @DisplayName("transfer: keeps both legs PENDING after an unknown debit outcome without discarding or compensating")
     void transfer_shouldKeepLegsWhenDebitOutcomeUnknown() {
         givenLegsOpened();
         when(executor.execute(debitLeg)).thenThrow(new UserWalletUnavailableException(null));
@@ -189,7 +189,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: crédit refusé, le débit est compensé avec la référence du transfert puis l'erreur remonte")
+    @DisplayName("transfer: compensates a refused credit using the transfer reference, then propagates the error")
     void transfer_shouldCompensateWhenCreditRefused() {
         givenLegsOpened();
         TransactionEntity debitDone = transferLeg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS, moussa(), UUID.randomUUID());
@@ -208,7 +208,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: crédit à résultat inconnu, pas de compensation (il a peut-être abouti) et la jambe reste PENDING")
+    @DisplayName("transfer: does not compensate an unknown credit outcome and keeps the leg PENDING")
     void transfer_shouldNotCompensateWhenCreditOutcomeUnknown() {
         givenLegsOpened();
         TransactionEntity debitDone = transferLeg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.SUCCESS, moussa(), UUID.randomUUID());
@@ -223,7 +223,7 @@ class TransferServiceImplTest {
     }
 
     @Test
-    @DisplayName("transfer: l'expéditeur sans portefeuille remonte l'erreur du client, rien n'est écrit")
+    @DisplayName("transfer: propagates the wallet client error when the sender has no wallet and writes nothing")
     void transfer_shouldStopWhenSenderWalletMissing() {
         when(userWalletClient.getWalletByUserId(SENDER_USER_ID))
                 .thenThrow(new ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException("Portefeuille", 10L));

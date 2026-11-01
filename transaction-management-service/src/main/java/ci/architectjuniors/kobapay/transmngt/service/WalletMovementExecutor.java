@@ -9,15 +9,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * Applique UNE jambe PENDING sur user-wallet-service puis la finalise en base.
- * C'est le seul endroit qui traduit le résultat d'un appel distant en état de transaction :
+ * Applies one PENDING leg through user-wallet-service and finalizes it in this database.
+ * This is the only component that translates a remote call outcome into a transaction status:
  *
  * <ul>
- *   <li><b>succès</b> : la ligne passe en SUCCESS avec le solde obtenu ;</li>
- *   <li><b>refus définitif</b> (solde insuffisant, portefeuille inconnu...) : rien n'a bougé, la ligne
- *       est supprimée et l'exception remonte ;</li>
- *   <li><b>service injoignable</b> : résultat INCONNU, la ligne reste PENDING. L'opération a peut-être
- *       été appliquée ; la rejouer avec la même référence est sans danger (idempotence).</li>
+ *   <li><b>success</b>: the row becomes SUCCESS with the returned balance;</li>
+ *   <li><b>definitive refusal</b> (insufficient balance, unknown wallet, etc.): no balance changes,
+ *       the row is deleted, and the exception is propagated;</li>
+ *   <li><b>service unavailable</b>: the outcome is unknown, so the row remains PENDING. The
+ *       operation may have been applied; retrying with the same reference is safe.</li>
  * </ul>
  */
 @Slf4j
@@ -28,7 +28,7 @@ public class WalletMovementExecutor {
     private final UserWalletClient userWalletClient;
     private final TransactionRecorder recorder;
 
-    /** @return la jambe finalisée (SUCCESS, solde renseigné) */
+    /** @return the finalized leg with SUCCESS status and its updated balance */
     public TransactionEntity execute(TransactionEntity pendingLeg) {
         BigDecimal newBalance;
         try {
