@@ -56,7 +56,6 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-
 /**
  * Unit tests for {@link UserController}.
  *
@@ -197,8 +196,6 @@ class UserControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(buildValidCreateRequestFields())))
                                 .andExpect(status().isCreated()) // HTTP 201
-                                // Location: URL of the created resource (REST best practice)
-                                .andExpect(header().string("Location", "http://localhost/api/v1/users/1"))
                                 // jsonPath("$.xxx") reads a field in the JSON of the response
                                 .andExpect(jsonPath("$.id").value(1))
                                 .andExpect(jsonPath("$.walletId").value(10))

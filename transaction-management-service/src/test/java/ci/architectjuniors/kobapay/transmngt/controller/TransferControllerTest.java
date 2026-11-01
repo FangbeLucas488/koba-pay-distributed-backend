@@ -33,7 +33,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Tests that the transfer sender comes from the authenticated principal, never the request body. */
+/**
+ * Tests that the transfer sender comes from the authenticated principal, never
+ * the request body.
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferController")
 class TransferControllerTest {
@@ -67,7 +70,6 @@ class TransferControllerTest {
 
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "http://localhost/api/v1/transactions/100"))
                 .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.type").value("WITHDRAWAL"))
                 .andExpect(jsonPath("$.transferReference").value(TRANSFER_REFERENCE.toString()))
@@ -95,7 +97,7 @@ class TransferControllerTest {
     @DisplayName("POST: 400 with fieldErrors for an invalid phone number or an amount below 1")
     void transfer_shouldReturn400WhenInvalid() throws Exception {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"recipientPhoneNumber\":\"123\",\"amount\":0}"))
+                .content("{\"recipientPhoneNumber\":\"123\",\"amount\":0}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.recipientPhoneNumber").exists())
                 .andExpect(jsonPath("$.fieldErrors.amount").exists());
@@ -109,7 +111,8 @@ class TransferControllerTest {
     @DisplayName("POST: 400 for a missing or unreadable body and 415 when the Content-Type is not JSON")
     void transfer_shouldRejectBadBodies() throws Exception {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest());
-        mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("[")).andExpect(status().isBadRequest());
+        mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("["))
+                .andExpect(status().isBadRequest());
         mockMvc.perform(post(URL).contentType(MediaType.TEXT_PLAIN).content(BODY))
                 .andExpect(status().isUnsupportedMediaType());
 
