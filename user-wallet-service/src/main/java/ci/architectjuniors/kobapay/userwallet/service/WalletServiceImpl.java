@@ -18,6 +18,7 @@ import ci.architectjuniors.kobapay.userwallet.model.mapper.WalletMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
 import lombok.RequiredArgsConstructor;
 
+/** Implements wallet lookup and balance movement operations. */
 @Service
 @RequiredArgsConstructor
 public class WalletServiceImpl implements WalletService {
@@ -87,7 +88,7 @@ public class WalletServiceImpl implements WalletService {
                 .orElseThrow(() -> new ResourceNotFoundException(RESOURCE, id));
     }
 
-    // lectures : getById, getBalance
+    // Read-only lookups used by getById and getBalance.
     private WalletEntity findOrThrow(Long id) {
         return walletRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(RESOURCE, id));

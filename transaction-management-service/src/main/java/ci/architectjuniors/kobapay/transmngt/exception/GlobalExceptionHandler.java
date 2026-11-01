@@ -38,8 +38,8 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * user-wallet-service ne répond pas. Pour un crédit/débit le résultat est inconnu : la transaction
-     * reste PENDING et sera rejouée avec la même référence, le client peut donc réessayer sans risque.
+     * user-wallet-service is unavailable. A credit or debit may have been applied, so the transaction
+     * remains PENDING and can safely be retried with the same reference.
      */
     @ExceptionHandler(UserWalletUnavailableException.class)
     public ResponseEntity<ApiError> handleWalletServiceUnavailable(UserWalletUnavailableException ex,
@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Paramètre '%s' invalide".formatted(ex.getName()), req, null);
     }
 
-    // Levée par @PreAuthorize (dans le contrôleur) : sans ce handler, elle finit en 500
+    // Raised by @PreAuthorize in a controller; without this handler it would become a 500.
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest req) {
         return build(HttpStatus.FORBIDDEN, "Accès refusé", req, null);

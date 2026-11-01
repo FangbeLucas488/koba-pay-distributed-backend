@@ -33,8 +33,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), req, null);
     }
 
-    // Sans ce handler, un débit refusé finirait en 500 et transaction-management-service le
-    // prendrait pour une panne (503) au lieu d'un refus définitif (422).
+    // Map a refused debit to 422 so transaction-management-service does not mistake it for an outage.
     @ExceptionHandler(InsufficientBalanceException.class)
     public ResponseEntity<ApiError> handleInsufficientBalance(InsufficientBalanceException ex,
             HttpServletRequest req) {

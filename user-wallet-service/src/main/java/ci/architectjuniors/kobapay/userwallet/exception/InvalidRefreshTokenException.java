@@ -1,8 +1,8 @@
 package ci.architectjuniors.kobapay.userwallet.exception;
 
 /**
- * Refresh token inconnu, expiré ou déjà utilisé -> 401.
- * Hérite de InvalidCredentialsException pour réutiliser son handler existant.
+ * Represents an unknown, expired, or already-used refresh token and maps it to HTTP 401.
+ * Extends InvalidCredentialsException to reuse its existing handler.
  */
 public class InvalidRefreshTokenException extends InvalidCredentialsException {
     public InvalidRefreshTokenException() {

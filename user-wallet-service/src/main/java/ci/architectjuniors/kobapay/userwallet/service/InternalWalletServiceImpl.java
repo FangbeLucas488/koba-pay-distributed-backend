@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Implements wallet operations used by trusted internal services. */
 @Service
 @RequiredArgsConstructor
 public class InternalWalletServiceImpl implements InternalWalletService {
@@ -69,8 +70,8 @@ public class InternalWalletServiceImpl implements InternalWalletService {
     }
 
     /**
-     * Le portefeuille est verrouillé AVANT de consulter le journal : deux appels simultanés avec la
-     * même référence se succèdent, le second trouve le mouvement du premier et le rejoue.
+     * Locks the wallet before checking the movement log so concurrent requests with the same
+     * reference are serialized and the later request replays the first result.
      */
     private InternalWalletResponse applyMovement(Long id, BigDecimal amount, UUID reference,
             WalletMovementType type) {
@@ -95,7 +96,7 @@ public class InternalWalletServiceImpl implements InternalWalletService {
         return mapper.toInternal(walletRepository.saveAndFlush(wallet));
     }
 
-    /** Même référence + même opération : on renvoie le solde de l'époque, sans rien modifier. */
+    /** Returns the balance recorded by the first matching operation without changing the wallet. */
     private InternalWalletResponse replay(WalletEntity wallet, WalletMovementEntity previous, BigDecimal amount,
             WalletMovementType type) {
         boolean sameOperation = previous.getWalletId().equals(wallet.getId())

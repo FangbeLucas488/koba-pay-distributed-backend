@@ -15,7 +15,7 @@ import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Les fabriques de {@link LegDraft} décident du sens et des liens de chaque jambe : on les vérifie une par une. */
+/** Tests how {@link LegDraft} factories define each leg's direction and relationships. */
 @DisplayName("LegDraft")
 class LegDraftTest {
 
@@ -23,7 +23,7 @@ class LegDraftTest {
     private static final UUID REVERSAL = UUID.randomUUID();
 
     @Test
-    @DisplayName("regular: copie propriétaire et montant, sans contrepartie ni référence de transfert")
+    @DisplayName("regular: copies the owner and amount without a counterparty or transfer reference")
     void regular_shouldCopyOwnerOnly() {
         LegDraft draft = LegDraft.regular(awa(), TransactionType.DEPOSIT, AMOUNT, "Dépôt");
 
@@ -39,7 +39,7 @@ class LegDraftTest {
     }
 
     @Test
-    @DisplayName("transferLeg: l'autre portefeuille devient la contrepartie et la référence du transfert est posée")
+    @DisplayName("transferLeg: sets the other wallet as counterparty and assigns the transfer reference")
     void transferLeg_shouldDescribeCounterparty() {
         LegDraft draft = LegDraft.transferLeg(awa(), TransactionType.WITHDRAWAL, AMOUNT, moussa(), TRANSFER);
 
@@ -54,7 +54,7 @@ class LegDraftTest {
     }
 
     @Test
-    @DisplayName("reversing: mouvement inverse sur le même portefeuille, même contrepartie, lié à l'annulation")
+    @DisplayName("reversing: creates an inverse movement on the same wallet with the same counterparty and reversal reference")
     void reversing_shouldInvertLegAndKeepCounterparty() {
         TransactionEntity originalDebit = transferLeg(10L, awa(), TransactionType.WITHDRAWAL,
                 TransactionStatus.SUCCESS, moussa(), TRANSFER);
@@ -72,7 +72,7 @@ class LegDraftTest {
     }
 
     @Test
-    @DisplayName("reversing: un dépôt d'origine donne un retrait")
+    @DisplayName("reversing: turns an original deposit into a withdrawal")
     void reversing_shouldTurnDepositIntoWithdrawal() {
         TransactionEntity originalCredit = transferLeg(11L, moussa(), TransactionType.DEPOSIT,
                 TransactionStatus.SUCCESS, awa(), TRANSFER);
@@ -82,7 +82,7 @@ class LegDraftTest {
     }
 
     @Test
-    @DisplayName("refunding: mouvement inverse isolé, sans contrepartie ni référence de transfert propre")
+    @DisplayName("refunding: creates an isolated inverse movement without a counterparty or transfer reference")
     void refunding_shouldDropCounterpartyAndTransferReference() {
         TransactionEntity originalDebit = transferLeg(10L, awa(), TransactionType.WITHDRAWAL,
                 TransactionStatus.SUCCESS, moussa(), TRANSFER);
@@ -97,7 +97,7 @@ class LegDraftTest {
     }
 
     @Test
-    @DisplayName("Counterparty.of(jambe): null si la jambe n'a pas de contrepartie")
+    @DisplayName("Counterparty.of(leg): returns null when the leg has no counterparty")
     void counterpartyOfLeg_shouldBeNullWithoutCounterparty() {
         TransactionEntity plain = leg(1L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
 

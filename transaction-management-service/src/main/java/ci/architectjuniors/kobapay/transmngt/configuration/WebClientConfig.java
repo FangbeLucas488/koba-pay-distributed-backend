@@ -8,17 +8,17 @@ import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 
 /**
- * Fabrique le {@link WebClient} dédié à user-wallet-service. Il porte une fois pour toutes l'URL
- * de base et la clé inter-services : les appels n'ont plus qu'à donner un chemin.
+ * Creates the {@link WebClient} for user-wallet-service with the base URL and service-to-service
+ * key configured once, so calls only need to provide a path.
  * <p>
- * {@link WebClient.Builder} est fourni par Spring Boot (codecs JSON, métriques et traçage déjà
- * branchés) : on part toujours de lui plutôt que de {@code WebClient.create()}.
+ * Spring Boot provides {@link WebClient.Builder} with JSON codecs, metrics, and tracing already
+ * configured, so this client reuses it instead of calling {@code WebClient.create()}.
  */
 @Configuration
 @EnableConfigurationProperties(UserWalletClientProperties.class)
 public class WebClientConfig {
 
-    /** En-tête lu par InternalApiKeyFilter dans user-wallet-service. */
+    /** Header read by InternalApiKeyFilter in user-wallet-service. */
     static final String INTERNAL_API_KEY_HEADER = "X-Internal-Api-Key";
 
     @Bean

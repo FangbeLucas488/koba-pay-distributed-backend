@@ -8,11 +8,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * Défait une jambe déjà aboutie quand l'étape suivante d'un transfert ou d'une annulation échoue.
+ * Reverses a completed leg when a later transfer or reversal step fails.
  * <p>
- * Il n'y a plus de transaction de base de données qui couvre les deux portefeuilles (ils sont dans
- * un autre service) : on ne peut donc pas "rollback". On compense par un mouvement inverse, tracé
- * comme une vraie transaction.
+ * Because the two wallets belong to another service, a database rollback cannot cover both;
+ * compensation uses a recorded inverse movement.
  */
 @Slf4j
 @Component
@@ -25,12 +24,11 @@ public class LegCompensator {
     private final WalletMovementExecutor executor;
 
     /**
-     * Ne lève jamais d'exception : l'appelant est déjà en train de remonter l'erreur d'origine.
-     * Si la compensation échoue elle aussi, on le crie dans les logs pour une reprise manuelle ; la
-     * ligne de remboursement reste PENDING et peut être rejouée sans risque de double remboursement.
+     * Never throws: the caller is already propagating the original error. If compensation also
+     * fails, the PENDING refund is logged for manual recovery and can be retried idempotently.
      *
-     * @param succeededLeg             jambe aboutie à défaire
-     * @param cancelledTransferReference référence enregistrée sur la ligne de remboursement
+     * @param succeededLeg              completed leg to reverse
+     * @param cancelledTransferReference reference stored on the refund leg
      */
     public void undo(TransactionEntity succeededLeg, UUID cancelledTransferReference) {
         try {

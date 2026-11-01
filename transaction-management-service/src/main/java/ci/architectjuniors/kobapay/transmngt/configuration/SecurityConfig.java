@@ -13,8 +13,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Ce service ne connaît pas les comptes : il fait confiance aux jetons signés par user-wallet-service.
- * Pas de login ni de refresh ici, uniquement la vérification du Bearer.
+ * This service does not manage accounts; it trusts tokens signed by user-wallet-service.
+ * It only validates bearer tokens and does not provide login or refresh endpoints.
  */
 @Configuration
 @EnableWebSecurity
@@ -26,8 +26,8 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http, JwtTokenParser tokenParser, SecurityErrorHandler errors)
             throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // API stateless, jeton Bearer (pas de cookie)
-                .cors(Customizer.withDefaults()) // réutilise le CorsConfig MVC
+                .csrf(AbstractHttpConfigurer::disable) // Stateless API; authentication is not stored in cookies.
+                .cors(Customizer.withDefaults()) // Reuse the MVC CorsConfig.
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/error").permitAll()

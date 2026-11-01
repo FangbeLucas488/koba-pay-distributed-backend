@@ -12,14 +12,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Écritures en base de notre propre table, chacune dans sa petite transaction.
+ * Writes to this service's transaction table, with each operation in a short transaction.
  *
  * <p>
- * C'est un bean À PART (et non des méthodes privées des services métier) pour une raison précise :
- * les services métier appellent user-wallet-service entre deux écritures, et une transaction
- * JPA ne doit jamais rester ouverte pendant un appel distant. Appelées depuis un autre bean, ces
- * méthodes passent par le proxy Spring et ouvrent/ferment bien leur transaction à chaque appel
- * (un appel à une méthode {@code @Transactional} de la même classe n'aurait aucun effet).
+ * This is a separate bean rather than private service methods because business services call
+ * user-wallet-service between writes. Invoking these methods through the Spring proxy opens and
+ * closes each transaction independently; self-invocation would bypass the {@code @Transactional}
+ * proxy.
  */
 @Component
 @RequiredArgsConstructor
@@ -27,18 +26,19 @@ public class TransactionRecorder {
 
     private final TransactionRepository transactionRepository;
 
-    /** Enregistre la jambe en PENDING : si le service plante après l'appel distant, il reste une trace. */
+    /** Records a leg as PENDING so an interrupted remote call remains traceable. */
     @Transactional
     public TransactionEntity open(LegDraft draft) {
         return transactionRepository.save(newEntity(draft));
     }
 
-    /** Ouvre plusieurs jambes dans UNE transaction : toutes sont enregistrées, ou aucune. */
+    /** Opens all legs atomically: either every leg is recorded or none is. */
     @Transactional
     public List<TransactionEntity> openAll(LegDraft... drafts) {
         return transactionRepository.saveAll(java.util.Arrays.stream(drafts).map(TransactionRecorder::newEntity).toList());
     }
 
+    /** Marks a recorded leg as successful and stores the returned balance. */
     @Transactional
     public TransactionEntity markSuccess(Long id, BigDecimal balanceAfter) {
         TransactionEntity transaction = findOrThrow(id);
@@ -47,19 +47,19 @@ public class TransactionRecorder {
         return transactionRepository.save(transaction);
     }
 
-    /** Marque une jambe aboutie comme annulée (l'argent qu'elle a déplacé a été remis à sa place). */
+    /** Marks a completed leg as reversed after its balance movement has been undone. */
     @Transactional
     public void markReversed(Long id) {
         findOrThrow(id).setReversedAt(Instant.now());
     }
 
-    /** Supprime une jambe refusée : rien n'a bougé, donc aucune trace à garder. */
+    /** Removes a refused leg because no balance movement occurred. */
     @Transactional
     public void discard(Long id) {
         transactionRepository.deleteById(id);
     }
 
-    /** Pure fonction (pas d'accès base) : réutilisée par TransferReversalRecorder dans sa propre transaction. */
+    /** Builds an entity without database access for reuse in another transaction. */
     static TransactionEntity newEntity(LegDraft draft) {
         TransactionEntity transaction = new TransactionEntity();
         transaction.setWalletId(draft.walletId());

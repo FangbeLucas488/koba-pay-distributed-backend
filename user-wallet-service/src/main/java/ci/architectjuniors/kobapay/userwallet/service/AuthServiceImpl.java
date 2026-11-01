@@ -60,6 +60,7 @@ public class AuthServiceImpl implements AuthService {
         this.dummyHash = passwordEncoder.encode("koba-pay-dummy-password");
     }
 
+    /** Creates a user-role account and its initial zero-balance wallet. */
     @Override
     @Transactional
     public AuthResponse register(RegisterRequest request) {

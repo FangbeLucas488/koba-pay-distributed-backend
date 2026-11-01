@@ -1,4 +1,4 @@
-package ci.architectjuniors.kobapay.userwallet.controller;
+package ci.architectjuniors.kobapay.userwallet.wallet.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -23,6 +23,7 @@ import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import ci.architectjuniors.kobapay.userwallet.controller.WalletController;
 import ci.architectjuniors.kobapay.userwallet.exception.GlobalExceptionHandler;
 import ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.userwallet.model.dto.PageResponse;
@@ -47,7 +48,7 @@ class WalletControllerTest {
 
         // Test wallet: id 1, owner 5, balance 2500 XOF
         private static final WalletResponse WALLET = new WalletResponse(
-                1L, 5L, new BigDecimal("2500"), "XOF", Instant.parse("2026-10-07T10:00:00Z"));
+                        1L, 5L, new BigDecimal("2500"), "XOF", Instant.parse("2026-10-07T10:00:00Z"));
 
         @Mock
         private WalletService walletService;
@@ -60,9 +61,9 @@ class WalletControllerTest {
         @BeforeEach
         void setUp() {
                 mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                        .setControllerAdvice(new GlobalExceptionHandler())
-                        .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
-                        .build();
+                                .setControllerAdvice(new GlobalExceptionHandler())
+                                .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
+                                .build();
         }
 
         // ==================================================================
@@ -73,12 +74,12 @@ class WalletControllerTest {
         @DisplayName("GET /wallets: 200 and a page of wallets")
         void findAll_shouldReturnPage() throws Exception {
                 when(walletService.findAll(any(Pageable.class)))
-                        .thenReturn(new PageResponse<>(List.of(WALLET), 0, 20, 1, 1));
+                                .thenReturn(new PageResponse<>(List.of(WALLET), 0, 20, 1, 1));
 
                 mockMvc.perform(get("/api/v1/wallets"))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.content[0].id").value(1))
-                        .andExpect(jsonPath("$.totalElements").value(1));
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.content[0].id").value(1))
+                                .andExpect(jsonPath("$.totalElements").value(1));
         }
 
         // ==================================================================
@@ -91,11 +92,11 @@ class WalletControllerTest {
                 when(walletService.getById(1L)).thenReturn(WALLET);
 
                 mockMvc.perform(get("/api/v1/wallets/1"))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.id").value(1))
-                        .andExpect(jsonPath("$.userId").value(5))
-                        .andExpect(jsonPath("$.balance").value(2500))
-                        .andExpect(jsonPath("$.currency").value("XOF"));
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.userId").value(5))
+                                .andExpect(jsonPath("$.balance").value(2500))
+                                .andExpect(jsonPath("$.currency").value("XOF"));
         }
 
         @Test
@@ -104,16 +105,16 @@ class WalletControllerTest {
                 when(walletService.getById(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
                 mockMvc.perform(get("/api/v1/wallets/99"))
-                        .andExpect(status().isNotFound())
-                        .andExpect(jsonPath("$.message").value("Portefeuille introuvable (id=99)"))
-                        .andExpect(jsonPath("$.path").value("/api/v1/wallets/99"));
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.message").value("Portefeuille introuvable (id=99)"))
+                                .andExpect(jsonPath("$.path").value("/api/v1/wallets/99"));
         }
 
         @Test
         @DisplayName("GET /wallets/{id}: 400 if the id is not a number")
         void getById_shouldReturn400WhenIdIsNotANumber() throws Exception {
                 mockMvc.perform(get("/api/v1/wallets/abc"))
-                        .andExpect(status().isBadRequest());
+                                .andExpect(status().isBadRequest());
 
                 verifyNoInteractions(walletService);
         }
@@ -124,9 +125,9 @@ class WalletControllerTest {
                 when(walletService.getByUserId(5L)).thenReturn(WALLET);
 
                 mockMvc.perform(get("/api/v1/wallets/by-user/5"))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.id").value(1))
-                        .andExpect(jsonPath("$.userId").value(5));
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.id").value(1))
+                                .andExpect(jsonPath("$.userId").value(5));
         }
 
         @Test
@@ -135,7 +136,7 @@ class WalletControllerTest {
                 when(walletService.getByUserId(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
                 mockMvc.perform(get("/api/v1/wallets/by-user/99"))
-                        .andExpect(status().isNotFound());
+                                .andExpect(status().isNotFound());
         }
 
         // ==================================================================
@@ -146,13 +147,13 @@ class WalletControllerTest {
         @DisplayName("GET /wallets/{id}/balance: 200 with the balance")
         void getBalance_shouldReturnBalance() throws Exception {
                 when(walletService.getBalance(1L))
-                        .thenReturn(new WalletBalanceResponse(1L, new BigDecimal("2500"), "XOF"));
+                                .thenReturn(new WalletBalanceResponse(1L, new BigDecimal("2500"), "XOF"));
 
                 mockMvc.perform(get("/api/v1/wallets/1/balance"))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.walletId").value(1))
-                        .andExpect(jsonPath("$.balance").value(2500))
-                        .andExpect(jsonPath("$.currency").value("XOF"));
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.walletId").value(1))
+                                .andExpect(jsonPath("$.balance").value(2500))
+                                .andExpect(jsonPath("$.currency").value("XOF"));
         }
 
         @Test
@@ -161,6 +162,6 @@ class WalletControllerTest {
                 when(walletService.getBalance(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
                 mockMvc.perform(get("/api/v1/wallets/99/balance"))
-                        .andExpect(status().isNotFound());
+                                .andExpect(status().isNotFound());
         }
 }

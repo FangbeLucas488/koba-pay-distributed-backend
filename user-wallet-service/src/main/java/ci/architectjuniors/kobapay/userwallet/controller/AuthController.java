@@ -36,6 +36,7 @@ public class AuthController {
     private final AuthService authService;
     private final UserService userService;
 
+    /** Registers an account and returns its initial access and refresh tokens. */
     @Operation(summary = "Register", description = "Creates the account and its wallet (0 XOF), then returns an accessToken and a refreshToken.")
     @SecurityRequirements
     @ApiResponses({
@@ -48,6 +49,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
+    /** Authenticates the user and starts a new session. */
     @Operation(summary = "Login", description = "By phone number or email. Account locked for 15 minutes after 5 failed attempts.")
     @SecurityRequirements
     @ApiResponses({
@@ -61,6 +63,7 @@ public class AuthController {
         return authService.login(request);
     }
 
+    /** Rotates the refresh token and returns the renewed session credentials. */
     @Operation(summary = "Renew the session", description = "Exchanges a valid refreshToken for a new accessToken and a new refreshToken. "
             + "The old refreshToken becomes unusable: the client must store the new one. "
             + "Call this when the accessToken has expired (401 response).")
@@ -75,6 +78,7 @@ public class AuthController {
         return authService.refresh(request);
     }
 
+    /** Revokes the session identified by the supplied refresh token. */
     @Operation(summary = "Logout", description = "Revokes the session. No error if the token is already unknown.")
     @SecurityRequirements
     @ApiResponses({
@@ -87,6 +91,7 @@ public class AuthController {
         authService.logout(request.refreshToken());
     }
 
+    /** Returns the profile associated with the authenticated principal. */
     @Operation(summary = "Profile of the logged-in user")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Profile", content = @Content(schema = @Schema(implementation = UserResponse.class))),

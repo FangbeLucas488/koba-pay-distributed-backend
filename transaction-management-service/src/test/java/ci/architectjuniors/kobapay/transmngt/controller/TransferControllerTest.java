@@ -33,7 +33,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Tests de {@link TransferController} : l'expéditeur vient du jeton, jamais du corps de la requête. */
+/** Tests that the transfer sender comes from the authenticated principal, never the request body. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferController")
 class TransferControllerTest {
@@ -61,7 +61,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 201, Location vers la transaction de l'expéditeur et contrepartie dans le JSON")
+    @DisplayName("POST: 201 with a Location header for the sender transaction and the counterparty in JSON")
     void transfer_shouldReturn201() throws Exception {
         when(transferService.transfer(eq(1L), any(TransferRequest.class))).thenReturn(transferDebit(100L));
 
@@ -77,7 +77,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: l'expéditeur est l'utilisateur authentifié et le corps est transmis tel quel")
+    @DisplayName("POST: uses the authenticated user as sender and passes the request body unchanged")
     void transfer_shouldUseAuthenticatedUserAsSender() throws Exception {
         ControllerTestSupport.authenticateAs(77L, Role.USER);
         when(transferService.transfer(eq(77L), any())).thenReturn(transferDebit(100L));
@@ -92,7 +92,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 400 avec fieldErrors si le numéro est invalide ou le montant inférieur à 1")
+    @DisplayName("POST: 400 with fieldErrors for an invalid phone number or an amount below 1")
     void transfer_shouldReturn400WhenInvalid() throws Exception {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"recipientPhoneNumber\":\"123\",\"amount\":0}"))
@@ -106,7 +106,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 400 si le corps est absent ou illisible, 415 si le Content-Type n'est pas JSON")
+    @DisplayName("POST: 400 for a missing or unreadable body and 415 when the Content-Type is not JSON")
     void transfer_shouldRejectBadBodies() throws Exception {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest());
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("[")).andExpect(status().isBadRequest());
@@ -117,7 +117,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 409 si le destinataire est inconnu ou si c'est un transfert à soi-même")
+    @DisplayName("POST: 409 when the recipient is unknown or the transfer is sent to oneself")
     void transfer_shouldReturn409OnBusinessRule() throws Exception {
         when(transferService.transfer(eq(1L), any()))
                 .thenThrow(new BusinessRuleException("Aucun compte KobaPay ne correspond à ce numéro"));
@@ -129,7 +129,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 422 si le solde de l'expéditeur est insuffisant")
+    @DisplayName("POST: 422 when the sender's balance is insufficient")
     void transfer_shouldReturn422() throws Exception {
         when(transferService.transfer(eq(1L), any()))
                 .thenThrow(new InsufficientBalanceException("Solde insuffisant"));
@@ -140,7 +140,7 @@ class TransferControllerTest {
     }
 
     @Test
-    @DisplayName("POST: 503 + Retry-After quand user-wallet-service est indisponible")
+    @DisplayName("POST: 503 with Retry-After when user-wallet-service is unavailable")
     void transfer_shouldReturn503() throws Exception {
         when(transferService.transfer(eq(1L), any())).thenThrow(new UserWalletUnavailableException(null));
 

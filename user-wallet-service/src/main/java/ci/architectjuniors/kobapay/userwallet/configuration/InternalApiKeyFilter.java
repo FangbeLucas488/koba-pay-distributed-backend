@@ -16,13 +16,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Authentifie les appels de microservice à microservice sur {@code /internal/**}.
+ * Authenticates service-to-service requests under {@code /internal/**}.
  *
  * <ul>
- *   <li>Le filtre ne s'applique qu'aux URL {@code /internal/}: la clé n'élève jamais les droits sur
- *       l'API publique.</li>
- *   <li>Si {@code app.internal.api-key} est vide, plus aucun appel interne n'est accepté
- *       (l'application échoue "fermée", jamais "ouverte").</li>
+ *   <li>The filter applies only to {@code /internal/}; the key never grants access to the public API.</li>
+ *   <li>If {@code app.internal.api-key} is blank, internal requests are rejected (fail closed).</li>
  * </ul>
  */
 public class InternalApiKeyFilter extends OncePerRequestFilter {
@@ -41,7 +39,7 @@ public class InternalApiKeyFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         if (expectedKey.length > 0 && request.getRequestURI().startsWith(INTERNAL_PATH)) {
             String provided = request.getHeader(HEADER);
-            // isEqual compare en temps constant : pas de fuite par mesure du temps de réponse
+            // MessageDigest.isEqual uses constant-time comparison to prevent timing leaks.
             if (provided != null
                     && MessageDigest.isEqual(provided.trim().getBytes(StandardCharsets.UTF_8), expectedKey)) {
                 var auth = new UsernamePasswordAuthenticationToken("internal-service", null,

@@ -39,6 +39,7 @@ public class UserController {
 
     private final UserService userService;
 
+    /** Creates a user and returns the URI of the new resource. */
     @Operation(summary = "Create a user",
             description = "Administrators only. Creates the account with the selected role and automatically creates its wallet with a balance of 0 XOF.")
     @ApiResponses({
@@ -60,6 +61,7 @@ public class UserController {
         return ResponseEntity.created(location).body(created);
     }
 
+    /** Returns a paginated, optionally filtered list of users. */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public PageResponse<UserResponse> findAll(
@@ -71,6 +73,7 @@ public class UserController {
         return userService.findAll(search, role, pageable);
     }
 
+    /** Returns a user's profile when the caller is an administrator or the user themself. */
     @Operation(summary = "Retrieve a user's profile",
             description = "An administrator can view any profile, while a user can only view their own.")
     @ApiResponses({
@@ -87,6 +90,7 @@ public class UserController {
         return userService.getById(id);
     }
 
+    /** Replaces a user's editable profile fields. */
     @Operation(summary = "Update a user",
             description = "Administrators only. Completely replaces the user's information, including the role (PUT). The password cannot be changed here.")
     @ApiResponses({
@@ -109,6 +113,7 @@ public class UserController {
         return userService.update(id, request, currentUser.id());
     }
 
+    /** Deletes a user when business rules allow it. */
     @Operation(summary = "Delete a user",
             description = "Administrators only. Deletes the user and their wallet only if the balance is zero and there is no transaction history. An administrator cannot delete their own account.")
     @ApiResponses({

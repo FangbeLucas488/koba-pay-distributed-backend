@@ -32,7 +32,7 @@ public class JwtTokenParser {
         return (urlSafe ? Decoders.BASE64URL : Decoders.BASE64).decode(s);
     }
 
-    /** Retourne vide pour tout jeton invalide, expiré, falsifié ou mal formé. */
+    /** Returns an empty result for invalid, expired, forged, or malformed tokens. */
     public Optional<AuthUser> parse(String token) {
         try {
             var claims = Jwts.parser().verifyWith(key).requireIssuer(issuer).build()

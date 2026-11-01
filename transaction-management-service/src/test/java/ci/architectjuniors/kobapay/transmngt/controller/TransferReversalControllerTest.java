@@ -25,7 +25,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Tests de {@link TransferReversalController} (réservé aux administrateurs, règle {@code @PreAuthorize} non évaluée ici). */
+/** Tests the admin-only transfer reversal endpoint; {@code @PreAuthorize} is not evaluated here. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferReversalController")
 class TransferReversalControllerTest {
@@ -46,7 +46,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{ref}/reversal: 201, Location vers le remboursement et corps JSON")
+    @DisplayName("POST /{ref}/reversal: 201 with a Location header for the refund and a JSON body")
     void reverse_shouldReturn201() throws Exception {
         when(reversalService.reverse(TRANSFER_REFERENCE)).thenReturn(deposit(200L));
 
@@ -60,7 +60,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{ref}/reversal: 400 si la référence n'est pas un UUID")
+    @DisplayName("POST /{ref}/reversal: 400 when the reference is not a UUID")
     void reverse_shouldReturn400WhenReferenceInvalid() throws Exception {
         mockMvc.perform(post("/api/v1/transfers/pas-un-uuid/reversal"))
                 .andExpect(status().isBadRequest())
@@ -70,7 +70,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{ref}/reversal: 404 si le transfert est inconnu")
+    @DisplayName("POST /{ref}/reversal: 404 when the transfer is unknown")
     void reverse_shouldReturn404() throws Exception {
         when(reversalService.reverse(TRANSFER_REFERENCE))
                 .thenThrow(new ResourceNotFoundException("Transfert", TRANSFER_REFERENCE));
@@ -81,7 +81,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{ref}/reversal: 409 si déjà annulé ou s'il n'est pas la dernière transaction")
+    @DisplayName("POST /{ref}/reversal: 409 when already reversed or not the sender's latest transaction")
     void reverse_shouldReturn409() throws Exception {
         when(reversalService.reverse(TRANSFER_REFERENCE))
                 .thenThrow(new BusinessRuleException("Ce transfert a déjà été annulé ou une annulation est en cours"));
@@ -92,7 +92,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{ref}/reversal: 422 si le destinataire n'a plus l'argent")
+    @DisplayName("POST /{ref}/reversal: 422 when the recipient no longer has the funds")
     void reverse_shouldReturn422() throws Exception {
         when(reversalService.reverse(TRANSFER_REFERENCE)).thenThrow(new InsufficientBalanceException("Solde insuffisant"));
 
@@ -100,7 +100,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{ref}/reversal: 503 + Retry-After si user-wallet-service est indisponible")
+    @DisplayName("POST /{ref}/reversal: 503 with Retry-After when user-wallet-service is unavailable")
     void reverse_shouldReturn503() throws Exception {
         when(reversalService.reverse(TRANSFER_REFERENCE)).thenThrow(new UserWalletUnavailableException(null));
 
@@ -110,7 +110,7 @@ class TransferReversalControllerTest {
     }
 
     @Test
-    @DisplayName("GET sur l'URL d'annulation: 405, seule la méthode POST est exposée")
+    @DisplayName("GET on the reversal URL: 405 because only POST is exposed")
     void reverse_shouldRejectOtherMethods() throws Exception {
         mockMvc.perform(get(URL)).andExpect(status().isMethodNotAllowed());
     }

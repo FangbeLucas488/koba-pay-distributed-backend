@@ -17,7 +17,7 @@ public interface WalletMapper {
     @Mapping(target = "walletId", source = "id")
     WalletBalanceResponse toBalance(WalletEntity wallet);
 
-    /** Vue destinée aux autres microservices : inclut l'identité minimale du propriétaire. */
+    /** Maps the internal wallet view, including the owner's minimal identity. */
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "ownerFirstName", source = "user.firstName")
     @Mapping(target = "ownerLastName", source = "user.lastName")

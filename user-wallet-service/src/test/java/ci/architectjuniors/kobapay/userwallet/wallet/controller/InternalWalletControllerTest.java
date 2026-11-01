@@ -34,9 +34,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /**
- * Tests de {@link InternalWalletController}, l'API appelée par transaction-management-service
- * (MockMvc sans serveur ni base ; la clé inter-services et {@code @PreAuthorize} relèvent de la
- * sécurité, pas testés ici). Le contrat HTTP compte : TM déduit le sens d'une erreur du code de statut.
+ * Tests the internal API used by transaction-management-service with standalone MockMvc. Service
+ * authentication and {@code @PreAuthorize} are outside this controller test; HTTP status codes are
+ * verified because the caller uses them to classify remote outcomes.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("InternalWalletController")
@@ -61,10 +61,10 @@ class InternalWalletControllerTest {
                 .build();
     }
 
-    // ------------------------------------------------------------------ lectures
+    // ------------------------------------------------------------------ wallet lookups
 
     @Test
-    @DisplayName("GET /{id}: 200, JSON avec solde et identité du propriétaire")
+    @DisplayName("GET /{id}: 200 with the balance and wallet owner's details")
     void getById_shouldReturn200() throws Exception {
         when(internalWalletService.getById(1L)).thenReturn(WALLET);
 
@@ -80,7 +80,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("GET /{id}: 404 avec le message d'erreur lu par TM, 400 si l'id n'est pas un nombre")
+    @DisplayName("GET /{id}: 404 with the expected error message, 400 when the ID is not numeric")
     void getById_shouldMapErrors() throws Exception {
         when(internalWalletService.getById(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
@@ -92,7 +92,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("GET /by-user/{userId}: 200 ou 404")
+    @DisplayName("GET /by-user/{userId}: 200 when found or 404 when missing")
     void getByUserId_shouldMapResults() throws Exception {
         when(internalWalletService.getByUserId(5L)).thenReturn(WALLET);
         when(internalWalletService.getByUserId(6L))
@@ -105,7 +105,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("GET /by-phone?phoneNumber=: le \"+\" du numéro est conservé tel quel, 404 si inconnu")
+    @DisplayName("GET /by-phone?phoneNumber=: preserves the phone number's \"+\" and returns 404 when unknown")
     void getByPhone_shouldKeepPlusSign() throws Exception {
         when(internalWalletService.getByPhoneNumber("+2250701020304")).thenReturn(WALLET);
         when(internalWalletService.getByPhoneNumber("0500000000"))
@@ -119,7 +119,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("GET /by-phone sans paramètre: 400, le service n'est pas appelé")
+    @DisplayName("GET /by-phone without a parameter: 400 and no service call")
     void getByPhone_shouldReturn400WithoutParam() throws Exception {
         mockMvc.perform(get("/internal/wallets/by-phone")).andExpect(status().isBadRequest());
 
@@ -129,7 +129,7 @@ class InternalWalletControllerTest {
     // ------------------------------------------------------------------ credit / debit
 
     @Test
-    @DisplayName("POST /{id}/credit: 200, montant et référence transmis, nouveau solde renvoyé")
+    @DisplayName("POST /{id}/credit: 200, forwards the amount and reference, and returns the new balance")
     void credit_shouldReturn200() throws Exception {
         when(internalWalletService.credit(eq(1L), any(), eq(REFERENCE)))
                 .thenReturn(new InternalWalletResponse(1L, 5L, new BigDecimal("7500"), "Awa", "Kouassi", "+2250701020304"));
@@ -145,7 +145,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{id}/debit: 200 et délègue au service de débit (pas de crédit)")
+    @DisplayName("POST /{id}/debit: 200 and delegates to debit without calling credit")
     void debit_shouldReturn200() throws Exception {
         when(internalWalletService.debit(eq(1L), any(), eq(REFERENCE)))
                 .thenReturn(new InternalWalletResponse(1L, 5L, new BigDecimal("500"), "Awa", "Kouassi", "+2250701020304"));
@@ -160,7 +160,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{id}/debit: 422 si le solde est insuffisant (TM le lit comme un refus définitif, pas comme une panne)")
+    @DisplayName("POST /{id}/debit: 422 for insufficient balance, a definitive refusal rather than an outage")
     void debit_shouldReturn422WhenInsufficient() throws Exception {
         when(internalWalletService.debit(eq(1L), any(), eq(REFERENCE)))
                 .thenThrow(new InsufficientBalanceException(new BigDecimal("100"), new BigDecimal("5000")));
@@ -172,7 +172,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{id}/credit: 409 si la référence a déjà servi pour une autre opération")
+    @DisplayName("POST /{id}/credit: 409 when the reference was used for a different operation")
     void credit_shouldReturn409WhenReferenceReused() throws Exception {
         when(internalWalletService.credit(eq(1L), any(), eq(REFERENCE)))
                 .thenThrow(new BusinessRuleException("La référence a déjà été utilisée pour une autre opération"));
@@ -183,7 +183,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("POST /{id}/credit: 404 si le portefeuille est inconnu")
+    @DisplayName("POST /{id}/credit: 404 when the wallet is unknown")
     void credit_shouldReturn404WhenWalletUnknown() throws Exception {
         when(internalWalletService.credit(eq(9L), any(), any())).thenThrow(new ResourceNotFoundException("Portefeuille", 9L));
 
@@ -193,7 +193,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("POST credit/debit: 400 avec fieldErrors si montant absent, nul ou décimal, ou référence absente")
+    @DisplayName("POST credit/debit: 400 with fieldErrors for a missing, zero, or decimal amount, or a missing reference")
     void creditAndDebit_shouldValidateBody() throws Exception {
         mockMvc.perform(post("/internal/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
@@ -212,7 +212,7 @@ class InternalWalletControllerTest {
     }
 
     @Test
-    @DisplayName("POST credit: 400 si la référence n'est pas un UUID ou si le JSON est mal formé, 415 si pas du JSON")
+    @DisplayName("POST credit: 400 for an invalid UUID or malformed JSON, 415 for a non-JSON content type")
     void credit_shouldRejectBadBodies() throws Exception {
         mockMvc.perform(post("/internal/wallets/1/credit").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"amount\":5000,\"reference\":\"pas-un-uuid\"}"))

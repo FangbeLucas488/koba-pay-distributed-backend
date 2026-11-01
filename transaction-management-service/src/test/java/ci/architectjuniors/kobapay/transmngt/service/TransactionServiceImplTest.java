@@ -42,8 +42,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 /**
- * Logique de {@link TransactionServiceImpl} : enchaînement lecture du portefeuille → ouverture PENDING
- * → exécution distante. Les collaborateurs sont des mocks : aucune base, aucun appel réseau.
+ * Tests {@link TransactionServiceImpl} orchestration: wallet lookup, PENDING leg creation, and
+ * remote execution. Collaborators are mocked, so no database or network calls are made.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransactionServiceImpl")
@@ -70,7 +70,7 @@ class TransactionServiceImplTest {
     // ------------------------------------------------------------------ create
 
     @Test
-    @DisplayName("create: lit le portefeuille, ouvre la jambe puis l'exécute, et renvoie la jambe finalisée")
+    @DisplayName("create: loads the wallet, opens and executes a leg, then returns the finalized leg")
     void create_shouldOpenThenExecute() {
         WalletView wallet = awa();
         TransactionEntity pending = leg(100L, wallet, TransactionType.DEPOSIT, TransactionStatus.PENDING);
@@ -98,7 +98,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("create: un retrait est transmis avec le type WITHDRAWAL")
+    @DisplayName("create: passes a withdrawal with the WITHDRAWAL type")
     void create_shouldPassWithdrawalType() {
         WalletView wallet = awa();
         TransactionEntity pending = leg(100L, wallet, TransactionType.WITHDRAWAL, TransactionStatus.PENDING);
@@ -116,7 +116,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("create: portefeuille inconnu, rien n'est enregistré ni exécuté")
+    @DisplayName("create: an unknown wallet is not recorded or executed")
     void create_shouldStopWhenWalletUnknown() {
         when(userWalletClient.getWallet(9L)).thenThrow(new ResourceNotFoundException("Portefeuille", 9L));
 
@@ -127,7 +127,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("create: le refus de l'exécuteur (solde insuffisant) remonte tel quel")
+    @DisplayName("create: propagates executor refusals such as insufficient balance")
     void create_shouldPropagateRefusal() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.WITHDRAWAL, TransactionStatus.PENDING);
         when(userWalletClient.getWallet(1L)).thenReturn(awa());
@@ -140,7 +140,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("create: l'indisponibilité de user-wallet-service remonte (la ligne reste PENDING)")
+    @DisplayName("create: propagates user-wallet-service unavailability and keeps the leg PENDING")
     void create_shouldPropagateUnavailability() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         when(userWalletClient.getWallet(1L)).thenReturn(awa());
@@ -155,7 +155,7 @@ class TransactionServiceImplTest {
     // ------------------------------------------------------------------ lectures
 
     @Test
-    @DisplayName("findByWallet: vérifie que le portefeuille existe puis renvoie la page convertie")
+    @DisplayName("findByWallet: verifies the wallet exists and returns the mapped page")
     void findByWallet_shouldCheckWalletAndMapPage() {
         Pageable pageable = PageRequest.of(0, 20);
         TransactionEntity entity = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
@@ -172,7 +172,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("findByWallet: portefeuille inconnu, l'historique n'est pas lu")
+    @DisplayName("findByWallet: does not read history for an unknown wallet")
     void findByWallet_shouldFailWhenWalletUnknown() {
         when(userWalletClient.getWallet(9L)).thenThrow(new ResourceNotFoundException("Portefeuille", 9L));
 
@@ -182,7 +182,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("findByUser: lit l'historique local sans appeler user-wallet-service")
+    @DisplayName("findByUser: reads local history without calling user-wallet-service")
     void findByUser_shouldReadLocalHistoryOnly() {
         Pageable pageable = PageRequest.of(1, 5);
         TransactionEntity entity = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
@@ -199,7 +199,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("getById: renvoie la transaction ou lève ResourceNotFoundException")
+    @DisplayName("getById: returns the transaction or throws ResourceNotFoundException")
     void getById_shouldReturnOrThrow() {
         TransactionEntity entity = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
         TransactionResponse dto = response(100L);
@@ -214,7 +214,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("getByReference: renvoie la transaction ou lève ResourceNotFoundException")
+    @DisplayName("getByReference: returns the transaction or throws ResourceNotFoundException")
     void getByReference_shouldReturnOrThrow() {
         UUID known = UUID.randomUUID();
         UUID unknown = UUID.randomUUID();
@@ -231,7 +231,7 @@ class TransactionServiceImplTest {
     // ------------------------------------------------------------------ findAll
 
     @Test
-    @DisplayName("findAll: le terme est nettoyé, passé en minuscules et entouré de % ; le filtre de type est transmis")
+    @DisplayName("findAll: trims and lowercases the search term, wraps it in percent signs, and passes the type filter")
     void findAll_shouldBuildLikeTerm() {
         Pageable pageable = PageRequest.of(0, 20);
         when(transactionRepository.search(any(), any(), any())).thenReturn(new PageImpl<>(List.of(), pageable, 0));
@@ -242,7 +242,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("findAll: recherche absente ou vide, le terme transmis est une chaîne vide (pas de filtre)")
+    @DisplayName("findAll: passes an empty search term when the search is absent or blank")
     void findAll_shouldPassEmptyTermWhenNoSearch() {
         Pageable pageable = PageRequest.of(0, 20);
         when(transactionRepository.search(any(), any(), any())).thenReturn(new PageImpl<>(List.of(), pageable, 0));
@@ -256,7 +256,7 @@ class TransactionServiceImplTest {
     // ------------------------------------------------------------------ updateDescription / delete
 
     @Test
-    @DisplayName("updateDescription: ne modifie que la description")
+    @DisplayName("updateDescription: changes only the description")
     void updateDescription_shouldChangeDescriptionOnly() {
         TransactionEntity entity = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
         entity.setDescription("avant");
@@ -271,7 +271,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("updateDescription: transaction inconnue, ResourceNotFoundException")
+    @DisplayName("updateDescription: throws ResourceNotFoundException for an unknown transaction")
     void updateDescription_shouldThrowWhenUnknown() {
         when(transactionRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -280,7 +280,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("delete: supprime une transaction PENDING ou FAILED")
+    @DisplayName("delete: removes a PENDING or FAILED transaction")
     void delete_shouldRemoveUnsuccessfulTransactions() {
         TransactionEntity pending = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         TransactionEntity failed = leg(101L, awa(), TransactionType.DEPOSIT, TransactionStatus.FAILED);
@@ -295,7 +295,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("delete: une transaction SUCCESS est immuable (BusinessRuleException)")
+    @DisplayName("delete: a SUCCESS transaction is immutable and throws BusinessRuleException")
     void delete_shouldRefuseSuccess() {
         TransactionEntity success = leg(100L, awa(), TransactionType.DEPOSIT, TransactionStatus.SUCCESS);
         when(transactionRepository.findById(100L)).thenReturn(Optional.of(success));
@@ -305,7 +305,7 @@ class TransactionServiceImplTest {
     }
 
     @Test
-    @DisplayName("delete: transaction inconnue, ResourceNotFoundException")
+    @DisplayName("delete: throws ResourceNotFoundException for an unknown transaction")
     void delete_shouldThrowWhenUnknown() {
         when(transactionRepository.findById(99L)).thenReturn(Optional.empty());
 

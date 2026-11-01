@@ -12,8 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Annulation d'un transfert : réservation (claim) → reprise chez le destinataire → remboursement de
- * l'expéditeur → finalisation. Sans @Transactional (appels distants entre les écritures).
+ * Reverses a transfer by claiming it, debiting the recipient, refunding the sender, and finalizing.
+ * No JPA transaction remains open while remote calls are made.
  */
 @Slf4j
 @Service
@@ -36,12 +36,12 @@ public class TransferReversalServiceImpl implements TransferReversalService {
         return mapper.toResponse(senderRefund);
     }
 
-    /** Le destinataire a déjà dépensé l'argent (422) : rien n'a bougé, on libère la réservation. */
+    /** Releases the claim when the recipient's balance cannot cover the reversal. */
     private TransactionEntity takeMoneyFromRecipient(ReversalClaim claim) {
         try {
             return executor.execute(claim.recipientDebit());
         } catch (UserWalletUnavailableException unknownOutcome) {
-            throw unknownOutcome; // réservation conservée, PENDING : rejouable
+            throw unknownOutcome; // Keep the claim and PENDING legs so the operation can be retried.
         } catch (RuntimeException refused) {
             reversalRecorder.release(claim);
             throw refused;

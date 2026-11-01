@@ -22,12 +22,12 @@ import reactor.core.publisher.Mono;
 import reactor.util.retry.Retry;
 
 /**
- * Appels vers user-wallet-service avec le {@link WebClient} de Spring (Reactor Netty).
+ * Calls user-wallet-service through Spring's {@link WebClient} (Reactor Netty).
  *
  * <p>
- * Le pipeline réactif est construit méthode par méthode, puis passe par {@link #call(Mono)} qui
- * est le SEUL endroit où il devient bloquant : ce microservice est un service Spring MVC
- * (un thread par requête), le {@code block()} y est volontaire et sans danger.
+ * Reactive pipelines are built by each method and become blocking only in {@link #call(Mono)}.
+ * This service uses Spring MVC (one thread per request), so calling {@code block()} there is
+ * intentional.
  */
 @Slf4j
 @Component
@@ -68,7 +68,7 @@ public class UserWalletClientImpl implements UserWalletClient {
 
     @Override
     public WalletView getWalletByPhoneNumber(String phoneNumber) {
-        // Variable de template (et non concaténation) : le "+" de "+225..." est encodé en %2B
+        // Use a URI template so the '+' in numbers such as '+225...' is encoded as %2B.
         return call(webClient.get()
                 .uri("/internal/wallets/by-phone?phoneNumber={phoneNumber}", phoneNumber)
                 .retrieve()
@@ -98,12 +98,11 @@ public class UserWalletClientImpl implements UserWalletClient {
         return updated.balance();
     }
 
-    // ------------------------------------------------------------------ erreurs HTTP -> exceptions métier
+    // ------------------------------------------------------------------ HTTP errors -> business exceptions
 
     /**
-     * Transforme une réponse d'erreur de user-wallet-service en exception de ce service.
-     * {@code onNotFound} dit ce que signifie un 404 pour l'appel en cours (portefeuille inconnu,
-     * destinataire inconnu...).
+     * Converts an error response from user-wallet-service into an exception for this service.
+     * {@code onNotFound} supplies the meaning of a 404 for the current request.
      */
     private Function<ClientResponse, Mono<? extends Throwable>> translateErrors(
             Supplier<RuntimeException> onNotFound) {
@@ -132,15 +131,15 @@ public class UserWalletClientImpl implements UserWalletClient {
         };
     }
 
-    // ------------------------------------------------------------------ résilience + point de blocage unique
+    // ------------------------------------------------------------------ resilience + single blocking point
 
     /**
-     * Ajoute délai maximal et nouvelles tentatives, puis bloque.
+     * Applies a timeout and retries before blocking for the response.
      * <ul>
-     *   <li>{@code timeout} s'applique à chaque tentative ;</li>
-     *   <li>seules les pannes transitoires sont rejouées (réseau, délai, 5xx), jamais un refus métier
-     *       (404, 422...) ;</li>
-     *   <li>rejouer est sans risque : lectures idempotentes, crédits/débits protégés par leur référence.</li>
+     *   <li>{@code timeout} applies to each attempt;</li>
+     *   <li>only transient failures (network, timeout, 5xx) are retried, not business refusals
+     *       (404, 422, etc.);</li>
+     *   <li>retries are safe because reads are idempotent and balance changes use their reference.</li>
      * </ul>
      */
     private <T> T call(Mono<T> request) {

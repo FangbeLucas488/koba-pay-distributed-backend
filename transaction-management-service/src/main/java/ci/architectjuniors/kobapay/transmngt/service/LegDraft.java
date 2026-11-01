@@ -8,9 +8,9 @@ import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 
 /**
- * Tout ce qu'il faut pour ouvrir UNE jambe de transaction (un mouvement sur un portefeuille).
- * Les services métier décrivent ce qu'ils veulent ici ; {@link TransactionRecorder} le transforme
- * en ligne PENDING. Un record de données pures : aucune dépendance, aucune logique d'infrastructure.
+ * Contains the data required to open one transaction leg (one movement on a wallet).
+ * Business services describe a transaction leg here; {@link TransactionRecorder} converts it
+ * into a PENDING row. This record contains only data, with no infrastructure dependencies.
  */
 record LegDraft(
         Long walletId,
@@ -24,7 +24,7 @@ record LegDraft(
         UUID transferReference,
         UUID reversalOfTransferReference) {
 
-    /** L'autre partie d'un transfert (copie des informations, pas de lien vers l'autre base). */
+    /** Counterparty details copied into the transfer without linking to the other database. */
     record Counterparty(Long walletId, Long userId, String firstName, String lastName, String phoneNumber) {
 
         static Counterparty of(WalletView wallet) {
@@ -42,13 +42,13 @@ record LegDraft(
         }
     }
 
-    /** Dépôt ou retrait simple, sans autre portefeuille concerné. */
+    /** Creates a standalone deposit or withdrawal leg. */
     static LegDraft regular(WalletView wallet, TransactionType type, BigDecimal amount, String description) {
         return new LegDraft(wallet.id(), wallet.userId(), wallet.ownerFirstName(), wallet.ownerLastName(),
                 type, amount, description, null, null, null);
     }
 
-    /** Un côté d'un transfert entre deux utilisateurs ; {@code other} est le portefeuille de l'autre côté. */
+    /** Creates one side of a transfer; {@code other} is the counterparty wallet. */
     static LegDraft transferLeg(WalletView wallet, TransactionType type, BigDecimal amount, WalletView other,
             UUID transferReference) {
         return new LegDraft(wallet.id(), wallet.userId(), wallet.ownerFirstName(), wallet.ownerLastName(),
@@ -56,8 +56,8 @@ record LegDraft(
     }
 
     /**
-     * Jambe d'ANNULATION d'un transfert : même portefeuille et même autre partie que la jambe
-     * d'origine, mouvement inverse, rattachée à la nouvelle référence d'annulation.
+     * Creates a transfer-reversal leg with the original wallet and counterparty, an inverse
+     * movement, and the new reversal reference.
      */
     static LegDraft reversing(TransactionEntity original, UUID reversalReference, UUID cancelledTransferReference,
             String description) {
@@ -66,8 +66,8 @@ record LegDraft(
     }
 
     /**
-     * Jambe de REMBOURSEMENT isolée (compensation d'une étape ratée) : mouvement inverse sur le même
-     * portefeuille, sans contrepartie ni référence de transfert.
+     * Creates a standalone refund leg to compensate for a failed step, without a counterparty or
+     * transfer reference.
      */
     static LegDraft refunding(TransactionEntity original, UUID cancelledTransferReference, String description) {
         return opposite(original, description, null, null, cancelledTransferReference);

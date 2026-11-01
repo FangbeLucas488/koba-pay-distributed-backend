@@ -24,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/** Tests refund-based compensation when a transfer step fails. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("LegCompensator")
 class LegCompensatorTest {
@@ -45,7 +46,7 @@ class LegCompensatorTest {
     }
 
     @Test
-    @DisplayName("undo: ouvre un dépôt de remboursement, l'exécute, puis marque la jambe d'origine comme annulée")
+    @DisplayName("undo: opens and executes a refund deposit, then marks the original leg as reversed")
     void undo_shouldRefundThenMarkReversed() {
         TransactionEntity refund = leg(300L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         when(recorder.open(any(LegDraft.class))).thenReturn(refund);
@@ -64,7 +65,7 @@ class LegCompensatorTest {
     }
 
     @Test
-    @DisplayName("undo: si le remboursement échoue, ne lève jamais d'exception et ne marque pas la jambe comme annulée")
+    @DisplayName("undo: never throws or marks the original leg as reversed when the refund fails")
     void undo_shouldSwallowFailure() {
         TransactionEntity refund = leg(300L, awa(), TransactionType.DEPOSIT, TransactionStatus.PENDING);
         when(recorder.open(any(LegDraft.class))).thenReturn(refund);
@@ -76,7 +77,7 @@ class LegCompensatorTest {
     }
 
     @Test
-    @DisplayName("undo: même une erreur d'enregistrement ne masque pas l'erreur d'origine de l'appelant")
+    @DisplayName("undo: does not mask the caller's original error when recording the refund fails")
     void undo_shouldSwallowRecorderFailure() {
         when(recorder.open(any(LegDraft.class))).thenThrow(new IllegalStateException("base indisponible"));
 

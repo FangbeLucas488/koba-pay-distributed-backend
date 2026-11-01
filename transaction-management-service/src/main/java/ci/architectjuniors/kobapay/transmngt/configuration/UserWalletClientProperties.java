@@ -11,14 +11,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * Réglages de l'appel vers user-wallet-service ({@code koba-pay.user-wallet.*}).
+ * Configuration for calls to user-wallet-service ({@code koba-pay.user-wallet.*}).
  *
- * @param baseUrl         ex. http://localhost:8080
- * @param apiKey          clé inter-services, envoyée dans l'en-tête {@code X-Internal-Api-Key}
- * @param responseTimeout durée maximale d'UNE tentative (connexion + réponse)
- * @param maxRetries      nouvelles tentatives après un échec transitoire (0 = aucune). Sans risque :
- *                        les lectures sont idempotentes et les crédits/débits portent une référence
- *                        d'idempotence.
+ * @param baseUrl         for example, http://localhost:8080
+ * @param apiKey          service-to-service key sent in the {@code X-Internal-Api-Key} header
+ * @param responseTimeout maximum duration of one attempt, including connection and response
+ * @param maxRetries      retries after a transient failure (0 = none); retries are safe because
+ *                        reads are idempotent and balance changes use an idempotency reference
  */
 @Validated
 @ConfigurationProperties(prefix = "koba-pay.user-wallet")

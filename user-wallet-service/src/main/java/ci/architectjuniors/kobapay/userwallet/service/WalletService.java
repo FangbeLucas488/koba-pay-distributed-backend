@@ -24,6 +24,7 @@ public interface WalletService {
     /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException no wallet found for this phone number */
     WalletResponse getByPhoneNumber(String phoneNumber);
 
+    /** Returns a paginated list of wallets. */
     PageResponse<WalletResponse> findAll(Pageable pageable);
 
     /** @throws ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException unknown wallet */

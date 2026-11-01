@@ -29,12 +29,12 @@ public class SecurityConfig {
 
         @Bean
         SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService, SecurityErrorHandler errors,
-                        // Vide = aucun appel interne accepté (échec "fermé"), ce qui garde les tests existants intacts
+                        // A blank key rejects all internal calls (fail closed).
                         @Value("${app.internal.api-key:}") String internalApiKey)
                         throws Exception {
                 http
-                                .csrf(AbstractHttpConfigurer::disable) // API stateless, jeton Bearer (pas de cookie)
-                                .cors(Customizer.withDefaults()) // réutilise le CorsConfig MVC
+                                .csrf(AbstractHttpConfigurer::disable) // Stateless API; authentication is not stored in cookies.
+                                .cors(Customizer.withDefaults()) // Reuse MVC CORS configuration.
                                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authorizeHttpRequests(a -> a
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
@@ -46,7 +46,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**",
                                                                 "/swagger-ui.html")
                                                 .permitAll()
-                                                // Appels de microservice à microservice : clé inter-services uniquement
+                                                // Service-to-service requests require the shared internal key.
                                                 .requestMatchers("/internal/**").hasRole("INTERNAL")
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(e -> e.authenticationEntryPoint(errors).accessDeniedHandler(errors))

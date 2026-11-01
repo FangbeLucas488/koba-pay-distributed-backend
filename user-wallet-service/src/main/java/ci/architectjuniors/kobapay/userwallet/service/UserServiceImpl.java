@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
+/** Implements user management and profile update rules. */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {

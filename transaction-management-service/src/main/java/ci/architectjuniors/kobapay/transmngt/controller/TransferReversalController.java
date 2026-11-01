@@ -31,6 +31,7 @@ public class TransferReversalController {
 
     private final TransferReversalService transferReversalService;
 
+    /** Reverses an eligible transfer and returns the sender's refund transaction. */
     @Operation(summary = "Reverse a transfer (admin only)", description = "Takes the money back from the recipient and refunds the sender. "
             + "Only the sender's last transaction can be reversed, only once, and only if the recipient "
             + "still has the money. The original transactions are kept and flagged as reversed. "
