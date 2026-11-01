@@ -2,25 +2,26 @@ package ci.architectjuniors.kobapay.userwallet.wallet.controller;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.*;
-import ci.architectjuniors.kobapay.userwallet.controller.WalletController;
-import ci.architectjuniors.kobapay.userwallet.model.entity.Role;
-import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
-import ci.architectjuniors.kobapay.userwallet.service.WalletService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import ci.architectjuniors.kobapay.userwallet.configuration.JwtProperties;
+import ci.architectjuniors.kobapay.userwallet.configuration.JwtService;
+import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
+import ci.architectjuniors.kobapay.userwallet.configuration.SecurityErrorHandler;
+import ci.architectjuniors.kobapay.userwallet.configuration.WalletSecurity;
+import ci.architectjuniors.kobapay.userwallet.controller.WalletController;
+import ci.architectjuniors.kobapay.userwallet.model.entity.Role;
+import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
+import ci.architectjuniors.kobapay.userwallet.service.WalletService;
 
 /** Verifies authentication and ownership rules for wallet endpoints. */
 @WebMvcTest(WalletController.class)
@@ -71,7 +72,6 @@ class WalletControllerSecurityTest {
         mvc.perform(get("/api/v1/wallets/1").header("Authorization", bearer(99L, Role.USER)))
                 .andExpect(status().isForbidden());
     }
-
 
     @Test
     void user_cannotListAllWallets_returns403() throws Exception {

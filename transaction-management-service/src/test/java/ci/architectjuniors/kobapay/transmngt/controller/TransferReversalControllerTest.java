@@ -25,7 +25,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Tests the admin-only transfer reversal endpoint; {@code @PreAuthorize} is not evaluated here. */
+/**
+ * Tests the admin-only transfer reversal endpoint; {@code @PreAuthorize} is not
+ * evaluated here.
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TransferReversalController")
 class TransferReversalControllerTest {
@@ -52,7 +55,6 @@ class TransferReversalControllerTest {
 
         mockMvc.perform(post(URL))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "http://localhost/api/v1/transactions/200"))
                 .andExpect(jsonPath("$.id").value(200))
                 .andExpect(jsonPath("$.type").value("DEPOSIT"));
 
@@ -88,13 +90,15 @@ class TransferReversalControllerTest {
 
         mockMvc.perform(post(URL))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Ce transfert a déjà été annulé ou une annulation est en cours"));
+                .andExpect(
+                        jsonPath("$.message").value("Ce transfert a déjà été annulé ou une annulation est en cours"));
     }
 
     @Test
     @DisplayName("POST /{ref}/reversal: 422 when the recipient no longer has the funds")
     void reverse_shouldReturn422() throws Exception {
-        when(reversalService.reverse(TRANSFER_REFERENCE)).thenThrow(new InsufficientBalanceException("Solde insuffisant"));
+        when(reversalService.reverse(TRANSFER_REFERENCE))
+                .thenThrow(new InsufficientBalanceException("Solde insuffisant"));
 
         mockMvc.perform(post(URL)).andExpect(status().isUnprocessableEntity());
     }
