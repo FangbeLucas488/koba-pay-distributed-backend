@@ -16,6 +16,7 @@ import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableExce
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionStatus;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
+import ci.architectjuniors.kobapay.transmngt.service.transaction.TransactionRecorder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

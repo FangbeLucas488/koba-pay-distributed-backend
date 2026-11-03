@@ -2,19 +2,15 @@ package ci.architectjuniors.kobapay.userwallet.controller;
 
 import ci.architectjuniors.kobapay.common.exception.ApiError;
 import ci.architectjuniors.kobapay.common.dto.PageResponse;
-import ci.architectjuniors.kobapay.userwallet.model.dto.WalletBalanceResponse;
-import ci.architectjuniors.kobapay.userwallet.model.dto.WalletMovementRequest;
-import ci.architectjuniors.kobapay.userwallet.model.dto.WalletResponse;
-import ci.architectjuniors.kobapay.userwallet.service.WalletService;
-import io.swagger.v3.oas.annotations.Hidden;
+import ci.architectjuniors.kobapay.userwallet.model.dto.wallet.WalletBalanceResponse;
+import ci.architectjuniors.kobapay.userwallet.model.dto.wallet.WalletResponse;
+import ci.architectjuniors.kobapay.userwallet.service.wallet.WalletService;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +21,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -65,7 +60,7 @@ public class WalletController {
                 @ApiResponse(responseCode = "404", description = "No wallet found for this user", content = @Content(schema = @Schema(implementation = ApiError.class)))
         })
         @PreAuthorize("hasRole('ADMIN') or #userId == principal.id()")
-        @GetMapping("/by-user/{userId}")
+        @GetMapping("/users/{userId}")
         public WalletResponse getByUserId(@PathVariable Long userId) {
                 return walletService.getByUserId(userId);
         }
@@ -89,37 +84,8 @@ public class WalletController {
                 @ApiResponse(responseCode = "404", description = "No wallet found for this number", content = @Content(schema = @Schema(implementation = ApiError.class)))
         })
         @PreAuthorize("isAuthenticated()")
-        @GetMapping("/by-phone")
+        @GetMapping("/phone")
         public WalletResponse getByPhoneNumber(@RequestParam String phoneNumber) {
                 return walletService.getByPhoneNumber(phoneNumber);
-        }
-
-        /** Applies an idempotent credit to the wallet. */
-        @Operation(summary = "Credit a wallet", description = "Any authenticated user (deposit, or receiving a transfer). Replaying the same reference does not credit twice.")
-        @ApiResponses({
-                @ApiResponse(responseCode = "200", description = "Wallet with its new balance", content = @Content(schema = @Schema(implementation = WalletResponse.class))),
-                @ApiResponse(responseCode = "404", description = "Wallet not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
-                @ApiResponse(responseCode = "409", description = "Reference already used for a different operation", content = @Content(schema = @Schema(implementation = ApiError.class)))
-        })
-        @Hidden
-        @PreAuthorize("isAuthenticated()")
-        @PostMapping("/{id}/credit")
-        public WalletResponse credit(@PathVariable Long id, @Valid @RequestBody WalletMovementRequest request) {
-                return walletService.credit(id, request.amount(), request.reference());
-        }
-
-        /** Applies an idempotent debit to the wallet. */
-        @Operation(summary = "Debit a wallet", description = "Wallet owner or administrator. Replaying the same reference does not debit twice.")
-        @ApiResponses({
-                @ApiResponse(responseCode = "200", description = "Wallet with its new balance", content = @Content(schema = @Schema(implementation = WalletResponse.class))),
-                @ApiResponse(responseCode = "404", description = "Wallet not found", content = @Content(schema = @Schema(implementation = ApiError.class))),
-                @ApiResponse(responseCode = "409", description = "Reference already used for a different operation", content = @Content(schema = @Schema(implementation = ApiError.class))),
-                @ApiResponse(responseCode = "422", description = "Insufficient balance", content = @Content(schema = @Schema(implementation = ApiError.class)))
-        })
-        @Hidden
-        @PreAuthorize("hasRole('ADMIN') or @walletSecurity.isOwner(#id, authentication)")
-        @PostMapping("/{id}/debit")
-        public WalletResponse debit(@PathVariable Long id, @Valid @RequestBody WalletMovementRequest request) {
-                return walletService.debit(id, request.amount(), request.reference());
         }
 }

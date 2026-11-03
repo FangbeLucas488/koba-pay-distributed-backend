@@ -11,7 +11,7 @@ import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionCreateRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionUpdateRequest;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
-import ci.architectjuniors.kobapay.transmngt.service.TransactionService;
+import ci.architectjuniors.kobapay.transmngt.service.transaction.TransactionService;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;

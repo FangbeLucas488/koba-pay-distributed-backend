@@ -6,7 +6,7 @@ spring:
       - "optional:file:.env[.properties]"
       - "optional:file:../.env[.properties]"
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/user_wallet_db}
+    url: ${DB_URL:jdbc:postgresql://localhost:${USER_WALLET_DB_PORT:5433}/${USER_WALLET_DB_NAME:user_wallet_db}}
     username: ${USER_WALLET_DB_USER}
     password: ${USER_WALLET_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -60,3 +60,6 @@ koba-pay:
     description: Users, authentication, roles and wallets of the Koba-Pay Mobile Money Super App. Amounts are in XOF (no decimals).
     version: 1.0.0
     server-url: http://localhost:8080
+  service-jwt:
+    # RSA public key (Base64 X.509 DER, or PEM) of transaction-management-service: it can verify tokens, never forge them.
+    public-key: ${SERVICE_JWT_PUBLIC_KEY}

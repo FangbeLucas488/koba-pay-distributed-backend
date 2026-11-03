@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * Configuration for calls to the public API of user-wallet-service ({@code koba-pay.user-wallet.*}).
+ * Configuration for calls to user-wallet-service ({@code koba-pay.user-wallet.*}).
  *
  * @param baseUrl         for example, http://localhost:8080
  * @param responseTimeout maximum duration of one attempt, including connection and response

@@ -3,6 +3,7 @@ package ci.architectjuniors.kobapay.transmngt.service;
 import java.util.UUID;
 
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
+import ci.architectjuniors.kobapay.transmngt.service.transaction.TransactionRecorder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

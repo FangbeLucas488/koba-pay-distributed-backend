@@ -8,19 +8,23 @@ import static org.mockito.Mockito.*;
 
 import java.util.Optional;
 
-import ci.architectjuniors.kobapay.userwallet.service.JwtService;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.AuthResponse;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.LoginRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.RefreshRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.RegisterRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserResponse;
+import ci.architectjuniors.kobapay.userwallet.service.auth.JwtService;
 import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
 import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
-import ci.architectjuniors.kobapay.userwallet.model.dto.*;
 import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;
-import ci.architectjuniors.kobapay.userwallet.service.AuthServiceImpl;
-import ci.architectjuniors.kobapay.userwallet.service.LoginAttemptService;
-import ci.architectjuniors.kobapay.userwallet.service.RefreshTokenService;
+import ci.architectjuniors.kobapay.userwallet.service.auth.AuthServiceImpl;
+import ci.architectjuniors.kobapay.userwallet.service.auth.LoginAttemptService;
+import ci.architectjuniors.kobapay.userwallet.service.auth.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

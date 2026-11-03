@@ -2,9 +2,13 @@ package ci.architectjuniors.kobapay.userwallet.controller;
 
 import ci.architectjuniors.kobapay.common.security.AuthUser;
 import ci.architectjuniors.kobapay.common.exception.ApiError;
-import ci.architectjuniors.kobapay.userwallet.model.dto.*;
-import ci.architectjuniors.kobapay.userwallet.service.AuthService;
-import ci.architectjuniors.kobapay.userwallet.service.UserService;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.AuthResponse;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.LoginRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.RefreshRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.auth.RegisterRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserResponse;
+import ci.architectjuniors.kobapay.userwallet.service.auth.AuthService;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

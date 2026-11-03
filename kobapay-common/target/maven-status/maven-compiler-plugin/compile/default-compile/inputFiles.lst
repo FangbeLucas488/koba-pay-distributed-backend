@@ -1,6 +1,6 @@
-C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\config\CorsConfig.java
-C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\config\KobaPayCommonAutoConfiguration.java
-C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\config\OpenApiConfig.java
+C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\configuration\CorsConfig.java
+C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\configuration\KobaPayCommonAutoConfiguration.java
+C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\configuration\OpenApiConfig.java
 C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\dto\PageResponse.java
 C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\exception\ApiError.java
 C:\Users\user\Desktop\kobapay\kobapay-common\src\main\java\ci\architectjuniors\kobapay\common\exception\BusinessRuleException.java
