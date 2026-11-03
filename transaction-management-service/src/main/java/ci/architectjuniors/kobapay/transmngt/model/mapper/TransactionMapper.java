@@ -1,5 +1,7 @@
 package ci.architectjuniors.kobapay.transmngt.model.mapper;
 
+import ci.architectjuniors.kobapay.common.mapper.MapStructConfig;
+
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionCounterparty;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;

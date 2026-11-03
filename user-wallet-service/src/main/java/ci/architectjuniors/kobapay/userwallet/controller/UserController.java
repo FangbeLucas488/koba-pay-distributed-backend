@@ -3,13 +3,13 @@ package ci.architectjuniors.kobapay.userwallet.controller;
 
 import java.net.URI;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.AuthUser;
-import ci.architectjuniors.kobapay.userwallet.exception.ApiError;
-import ci.architectjuniors.kobapay.userwallet.model.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.security.AuthUser;
+import ci.architectjuniors.kobapay.common.exception.ApiError;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserUpdateRequest;
-import ci.architectjuniors.kobapay.userwallet.model.entity.Role;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.service.UserService;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;

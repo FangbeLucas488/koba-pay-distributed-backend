@@ -8,13 +8,13 @@ import static org.mockito.Mockito.*;
 
 import java.util.Optional;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.JwtService;
-import ci.architectjuniors.kobapay.userwallet.exception.DuplicateResourceException;
+import ci.architectjuniors.kobapay.userwallet.service.JwtService;
+import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
-import ci.architectjuniors.kobapay.userwallet.exception.TooManyAttemptsException;
+import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
 import ci.architectjuniors.kobapay.userwallet.model.dto.*;
-import ci.architectjuniors.kobapay.userwallet.model.entity.Role;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;

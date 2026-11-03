@@ -13,8 +13,8 @@ import static org.mockito.ArgumentMatchers.any;
 
 import java.math.BigDecimal;
 
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
-import ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionStatus;

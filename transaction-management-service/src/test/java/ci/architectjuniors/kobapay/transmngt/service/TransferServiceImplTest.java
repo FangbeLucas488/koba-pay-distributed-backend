@@ -17,8 +17,8 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransferRequest;
@@ -226,10 +226,10 @@ class TransferServiceImplTest {
     @DisplayName("transfer: propagates the wallet client error when the sender has no wallet and writes nothing")
     void transfer_shouldStopWhenSenderWalletMissing() {
         when(userWalletClient.getWalletByUserId(SENDER_USER_ID))
-                .thenThrow(new ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException("Portefeuille", 10L));
+                .thenThrow(new ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException("Portefeuille", 10L));
 
         assertThatThrownBy(() -> service.transfer(SENDER_USER_ID, REQUEST))
-                .isInstanceOf(ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException.class);
+                .isInstanceOf(ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException.class);
 
         verifyNoInteractions(recorder, executor, compensator);
         verify(userWalletClient, never()).getWalletByPhoneNumber(any());

@@ -3,7 +3,7 @@ package ci.architectjuniors.kobapay.transmngt.service;
 import java.util.UUID;
 
 import ci.architectjuniors.kobapay.transmngt.model.dto.MyTransactionRequest;
-import ci.architectjuniors.kobapay.transmngt.model.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionCreateRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionUpdateRequest;
@@ -20,23 +20,23 @@ public interface TransactionService {
      * Creates a transaction and applies it on the wallet held by user-wallet-service.
      * The call is idempotent on the transaction reference; it is not a single DB transaction.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException      unknown wallet
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException   withdrawal exceeding the balance
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException      unknown wallet
+     * @throws ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException   withdrawal exceeding the balance
      */
     TransactionResponse create(TransactionCreateRequest request);
 
     /**
      * Same as {@link #create} but on the wallet owned by the given user (self-service deposit / withdrawal).
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException      user without wallet
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException   withdrawal exceeding the balance
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException      user without wallet
+     * @throws ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException   withdrawal exceeding the balance
      */
     TransactionResponse createForUser(Long userId, MyTransactionRequest request);
 
-    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException unknown transaction */
+    /** @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException unknown transaction */
     TransactionResponse getById(Long id);
 
-    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException unknown reference */
+    /** @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException unknown reference */
     TransactionResponse getByReference(UUID reference);
 
     /** Searches transactions by optional owner details and type. */
@@ -45,7 +45,7 @@ public interface TransactionService {
     /**
      * Wallet transaction history, from newest to oldest.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException unknown wallet
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException unknown wallet
      */
     PageResponse<TransactionResponse> findByWallet(Long walletId, Pageable pageable);
 
@@ -55,15 +55,15 @@ public interface TransactionService {
     /**
      * Updates the description only: the amount, type, and balance are immutable.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException unknown transaction
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException unknown transaction
      */
     TransactionResponse updateDescription(Long id, TransactionUpdateRequest request);
 
     /**
      * Deletes an unsuccessful transaction (PENDING or FAILED).
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException unknown transaction
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException     SUCCESS transaction (immutable)
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException unknown transaction
+     * @throws ci.architectjuniors.kobapay.common.exception.BusinessRuleException     SUCCESS transaction (immutable)
      */
     void delete(Long id);
 }

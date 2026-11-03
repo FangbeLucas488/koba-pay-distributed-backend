@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionStatus;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;

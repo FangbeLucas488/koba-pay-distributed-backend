@@ -27,17 +27,17 @@ public interface TransferService {
      * @param request      recipient phone number and amount
      * @return the sender-side transaction (type {@code WITHDRAWAL}), including the
      *         recipient as counterparty
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException        unknown
+     * @throws ci.architectjuniors.kobapay.common.exception.BusinessRuleException        unknown
      *                                                                                      recipient,
      *                                                                                      or
      *                                                                                      transfer
      *                                                                                      to
      *                                                                                      oneself
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException    a
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException    a
      *                                                                                      wallet
      *                                                                                      is
      *                                                                                      missing
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException the
+     * @throws ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException the
      *                                                                                      sender's
      *                                                                                      balance
      *                                                                                      is

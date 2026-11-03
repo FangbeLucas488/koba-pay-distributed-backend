@@ -39,9 +39,6 @@ app:
     issuer: koba-pay
   refresh-token:
     expiration: 30d
-  internal:
-    # Shared with transaction-management-service for /internal/**; blank values reject internal calls.
-    api-key: ${INTERNAL_API_KEY:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
@@ -59,5 +56,7 @@ logging:
 
 koba-pay:
   api:
+    title: Koba-Pay User Wallet Service API
+    description: Users, authentication, roles and wallets of the Koba-Pay Mobile Money Super App. Amounts are in XOF (no decimals).
     version: 1.0.0
     server-url: http://localhost:8080

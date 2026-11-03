@@ -11,16 +11,16 @@ import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
  */
 public interface UserWalletClient {
 
-    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException if the wallet is unknown (404) */
+    /** @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException if the wallet is unknown (404) */
     WalletView getWallet(Long walletId);
 
-    /** @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException if the user has no wallet (404) */
+    /** @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException if the user has no wallet (404) */
     WalletView getWalletByUserId(Long userId);
 
     /**
      * Accepts the phone number as entered; user-wallet-service normalizes it.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException if no KobaPay account matches the number (remote 404)
+     * @throws ci.architectjuniors.kobapay.common.exception.BusinessRuleException if no KobaPay account matches the number (remote 404)
      */
     WalletView getWalletByPhoneNumber(String phoneNumber);
 
@@ -28,7 +28,7 @@ public interface UserWalletClient {
      * Credits the wallet and returns its new balance. The {@code reference} is an idempotency key,
      * so replaying the same call does not credit the wallet twice.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException if the wallet is unknown (404)
+     * @throws ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException if the wallet is unknown (404)
      * @throws ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException if the service is unreachable and the outcome is unknown
      */
     BigDecimal credit(Long walletId, BigDecimal amount, UUID reference);
@@ -36,7 +36,7 @@ public interface UserWalletClient {
     /**
      * Debits the wallet and returns its new balance, using the same idempotency contract as {@link #credit}.
      *
-     * @throws ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException if the balance is insufficient (422)
+     * @throws ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException if the balance is insufficient (422)
      */
     BigDecimal debit(Long walletId, BigDecimal amount, UUID reference);
 }

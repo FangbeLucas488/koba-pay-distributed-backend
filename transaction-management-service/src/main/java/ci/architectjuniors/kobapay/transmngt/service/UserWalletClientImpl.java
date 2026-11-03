@@ -1,5 +1,9 @@
 package ci.architectjuniors.kobapay.transmngt.service;
 
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
+
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.UUID;
@@ -13,7 +17,11 @@ import ci.architectjuniors.kobapay.transmngt.model.dto.BalanceChangeRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -49,7 +57,8 @@ public class UserWalletClientImpl implements UserWalletClient {
     @Override
     public WalletView getWallet(Long walletId) {
         return call(webClient.get()
-                .uri("/internal/wallets/{id}", walletId)
+                .uri("/api/v1/wallets/{id}", walletId)
+                .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         translateErrors(() -> new ResourceNotFoundException(WALLET_RESOURCE, walletId)))
@@ -59,7 +68,8 @@ public class UserWalletClientImpl implements UserWalletClient {
     @Override
     public WalletView getWalletByUserId(Long userId) {
         return call(webClient.get()
-                .uri("/internal/wallets/by-user/{userId}", userId)
+                .uri("/api/v1/wallets/by-user/{userId}", userId)
+                .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         translateErrors(() -> new ResourceNotFoundException(WALLET_RESOURCE + " de l'utilisateur", userId)))
@@ -70,7 +80,8 @@ public class UserWalletClientImpl implements UserWalletClient {
     public WalletView getWalletByPhoneNumber(String phoneNumber) {
         // Use a URI template so the '+' in numbers such as '+225...' is encoded as %2B.
         return call(webClient.get()
-                .uri("/internal/wallets/by-phone?phoneNumber={phoneNumber}", phoneNumber)
+                .uri("/api/v1/wallets/by-phone?phoneNumber={phoneNumber}", phoneNumber)
+                .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         translateErrors(() -> new BusinessRuleException(UNKNOWN_RECIPIENT)))
@@ -89,13 +100,28 @@ public class UserWalletClientImpl implements UserWalletClient {
 
     private BigDecimal changeBalance(String operation, Long walletId, BigDecimal amount, UUID reference) {
         WalletView updated = call(webClient.post()
-                .uri("/internal/wallets/{id}/{operation}", walletId, operation)
+                .uri("/api/v1/wallets/{id}/{operation}", walletId, operation)
                 .bodyValue(new BalanceChangeRequest(amount, reference))
+                .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
                         translateErrors(() -> new ResourceNotFoundException(WALLET_RESOURCE, walletId)))
                 .bodyToMono(WalletView.class));
         return updated.balance();
+    }
+
+    /**
+     * Returns the JWT of the user who called this service, so user-wallet-service applies its own
+     * authentication and role checks to that same user. Read on the calling thread, before any retry.
+     */
+    private static String currentBearerToken() {
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+            String header = attributes.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
+            if (header != null && header.startsWith("Bearer ")) {
+                return header.substring("Bearer ".length());
+            }
+        }
+        throw new AccessDeniedException("Aucun jeton à transmettre à user-wallet-service");
     }
 
     // ------------------------------------------------------------------ HTTP errors -> business exceptions
@@ -120,12 +146,9 @@ public class UserWalletClientImpl implements UserWalletClient {
             case 404 -> onNotFound.get();
             case 422 -> new InsufficientBalanceException(remoteMessage);
             case 400, 409 -> new BusinessRuleException(remoteMessage);
-            case 401, 403 -> {
-                log.error("user-wallet-service refuse la clé inter-services (HTTP {}) : "
-                        + "vérifier INTERNAL_API_KEY des deux services", code);
-                yield new UserWalletUnavailableException(
-                        "Authentification entre services refusée", null, false);
-            }
+            case 401 -> new UserWalletUnavailableException(
+                    "Authentification refusée par user-wallet-service (jeton invalide ou expiré)", null, false);
+            case 403 -> new AccessDeniedException("Accès refusé par user-wallet-service");
             default -> new UserWalletUnavailableException(
                     "user-wallet-service a répondu HTTP " + code, null, true);
         };

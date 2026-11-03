@@ -15,8 +15,8 @@ import static org.mockito.Mockito.when;
 
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;

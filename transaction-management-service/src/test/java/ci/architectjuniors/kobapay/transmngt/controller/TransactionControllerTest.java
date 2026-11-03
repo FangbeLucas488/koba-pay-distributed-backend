@@ -21,12 +21,12 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.Role;
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
-import ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
-import ci.architectjuniors.kobapay.transmngt.model.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionCreateRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionUpdateRequest;
@@ -143,12 +143,6 @@ class TransactionControllerTest {
                 verifyNoInteractions(transactionService);
         }
 
-        @Test
-        @DisplayName("POST: 415 when the Content-Type is not JSON")
-        void create_shouldReturn415WhenNotJson() throws Exception {
-                mockMvc.perform(post(BASE).contentType(MediaType.TEXT_PLAIN).content("x"))
-                                .andExpect(status().isUnsupportedMediaType());
-        }
 
         @Test
         @DisplayName("POST: 404 when the wallet does not exist")

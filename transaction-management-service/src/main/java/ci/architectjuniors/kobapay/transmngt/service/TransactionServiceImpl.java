@@ -3,10 +3,10 @@ package ci.architectjuniors.kobapay.transmngt.service;
 import java.util.Locale;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.transmngt.model.dto.MyTransactionRequest;
-import ci.architectjuniors.kobapay.transmngt.model.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionCreateRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionUpdateRequest;

@@ -12,7 +12,7 @@ public interface AuthService {
      * Creates the account (USER role) and its wallet (0 XOF), then logs the
      * user in (accessToken + refreshToken).
      *
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.DuplicateResourceException
+     * @throws ci.architectjuniors.kobapay.common.exception.DuplicateResourceException
      *         phone number or email already in use
      */
     AuthResponse register(RegisterRequest request);
@@ -22,7 +22,7 @@ public interface AuthService {
      *
      * @throws ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException
      *         invalid credentials (message deliberately generic)
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.TooManyAttemptsException
+     * @throws ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException
      *         account temporarily locked
      */
     AuthResponse login(LoginRequest request);
