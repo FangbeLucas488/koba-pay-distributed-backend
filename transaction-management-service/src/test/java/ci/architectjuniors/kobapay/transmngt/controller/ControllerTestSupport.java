@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.AuthUser;
-import ci.architectjuniors.kobapay.transmngt.configuration.Role;
+import ci.architectjuniors.kobapay.common.security.AuthUser;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.transmngt.exception.GlobalExceptionHandler;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionCounterparty;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;

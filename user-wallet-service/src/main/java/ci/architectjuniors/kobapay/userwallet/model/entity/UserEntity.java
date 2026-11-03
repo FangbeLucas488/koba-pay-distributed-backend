@@ -1,5 +1,7 @@
 package ci.architectjuniors.kobapay.userwallet.model.entity;
 
+import ci.architectjuniors.kobapay.common.security.Role;
+
 import java.time.Instant;
 
 import jakarta.persistence.CascadeType;

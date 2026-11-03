@@ -2,8 +2,8 @@ package ci.architectjuniors.kobapay.transmngt.controller;
 
 import java.net.URI;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.AuthUser;
-import ci.architectjuniors.kobapay.transmngt.exception.ApiError;
+import ci.architectjuniors.kobapay.common.security.AuthUser;
+import ci.architectjuniors.kobapay.common.exception.ApiError;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransferRequest;
 import ci.architectjuniors.kobapay.transmngt.service.TransferService;

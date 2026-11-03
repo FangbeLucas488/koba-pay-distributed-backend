@@ -1,42 +1,33 @@
 package ci.architectjuniors.kobapay.transmngt.configuration;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import ci.architectjuniors.kobapay.common.security.SecurityDefaults;
+import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
+import ci.architectjuniors.kobapay.common.security.TokenParser;
 
 /**
- * This service does not manage accounts; it trusts tokens signed by user-wallet-service.
- * It only validates bearer tokens and does not provide login or refresh endpoints.
+ * transaction-management-service is an independent service with its own protection: it manages no
+ * accounts (no login or refresh here), verifies the bearer JWT signed by user-wallet-service, and
+ * every business route requires authentication plus a role/ownership check ({@code @PreAuthorize}).
  */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtTokenParser tokenParser, SecurityErrorHandler errors)
+    SecurityFilterChain filterChain(HttpSecurity http, TokenParser tokenParser, SecurityErrorHandler errors)
             throws Exception {
-        http
-                .csrf(AbstractHttpConfigurer::disable) // Stateless API; authentication is not stored in cookies.
-                .cors(Customizer.withDefaults()) // Reuse the MVC CorsConfig.
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        SecurityDefaults.baseline(http, tokenParser, errors)
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated())
-                .exceptionHandling(e -> e.authenticationEntryPoint(errors).accessDeniedHandler(errors))
-                .addFilterBefore(new JwtAuthenticationFilter(tokenParser),
-                        UsernamePasswordAuthenticationFilter.class);
+                        .requestMatchers(SecurityDefaults.TECHNICAL_PATHS).permitAll()
+                        .anyRequest().authenticated());
         return http.build();
     }
 }

@@ -1,5 +1,7 @@
 package ci.architectjuniors.kobapay.userwallet.model.mapper;
 
+import ci.architectjuniors.kobapay.common.mapper.MapStructConfig;
+
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserResponse;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import org.mapstruct.Mapper;

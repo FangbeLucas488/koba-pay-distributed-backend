@@ -2,7 +2,7 @@ package ci.architectjuniors.kobapay.userwallet.repository;
 
 import java.util.Optional;
 
-import ci.architectjuniors.kobapay.userwallet.model.entity.Role;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 

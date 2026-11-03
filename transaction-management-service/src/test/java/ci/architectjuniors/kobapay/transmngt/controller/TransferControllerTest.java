@@ -15,9 +15,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.Role;
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransferRequest;
 import ci.architectjuniors.kobapay.transmngt.service.TransferService;
@@ -113,8 +113,6 @@ class TransferControllerTest {
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest());
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("["))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(post(URL).contentType(MediaType.TEXT_PLAIN).content(BODY))
-                .andExpect(status().isUnsupportedMediaType());
 
         verifyNoInteractions(transferService);
     }

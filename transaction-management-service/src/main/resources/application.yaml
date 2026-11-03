@@ -34,7 +34,7 @@ server:
 
 app:
   jwt:
-    # Must match user-wallet-service, which signs the tokens verified by this service.
+    # Must match user-wallet-service (same secret and issuer): it signs the tokens verified here.
     secret: ${JWT_SECRET}
     issuer: koba-pay
   cors:
@@ -42,12 +42,12 @@ app:
 
 koba-pay:
   api:
+    title: Koba-Pay Transaction Management Service API
+    description: Transactions and transfers of the Koba-Pay Mobile Money Super App. Amounts are in XOF (no decimals).
     version: 1.0.0
     server-url: http://localhost:8081
   user-wallet:
     base-url: ${USER_WALLET_BASE_URL:http://localhost:8080}
-    # Must match user-wallet-service's app.internal.api-key.
-    api-key: ${INTERNAL_API_KEY}
     response-timeout: 5s
     max-retries: 2
 

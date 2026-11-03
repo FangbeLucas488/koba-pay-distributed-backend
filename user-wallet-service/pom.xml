@@ -24,6 +24,13 @@
 	</properties>
 
 	<dependencies>
+		<!-- Shared KobaPay library: exceptions, JWT verification, CORS, OpenAPI, DTOs. Run "mvn install" in kobapay-common first. -->
+		<dependency>
+			<groupId>ci.architectjuniors.kobapay</groupId>
+			<artifactId>kobapay-common</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+		</dependency>
+
 		<!-- Web, persistence, validation -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -47,23 +54,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-api</artifactId>
-			<version>0.12.6</version>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-impl</artifactId>
-			<version>0.12.6</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-jackson</artifactId>
-			<version>0.12.6</version>
-			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.github.ben-manes.caffeine</groupId>

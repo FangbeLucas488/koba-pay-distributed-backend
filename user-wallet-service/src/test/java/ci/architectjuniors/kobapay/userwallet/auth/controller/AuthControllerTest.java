@@ -10,10 +10,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ci.architectjuniors.kobapay.userwallet.controller.AuthController;
-import ci.architectjuniors.kobapay.userwallet.exception.DuplicateResourceException;
+import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
-import ci.architectjuniors.kobapay.userwallet.exception.TooManyAttemptsException;
+import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
 import ci.architectjuniors.kobapay.userwallet.model.dto.AuthResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.LoginRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.RefreshRequest;

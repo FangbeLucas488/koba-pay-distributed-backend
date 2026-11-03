@@ -1,12 +1,13 @@
 package ci.architectjuniors.kobapay.userwallet.controller;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.AuthUser;
-import ci.architectjuniors.kobapay.userwallet.exception.ApiError;
+import ci.architectjuniors.kobapay.common.security.AuthUser;
+import ci.architectjuniors.kobapay.common.exception.ApiError;
 import ci.architectjuniors.kobapay.userwallet.model.dto.*;
 import ci.architectjuniors.kobapay.userwallet.service.AuthService;
 import ci.architectjuniors.kobapay.userwallet.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,12 +67,12 @@ public class AuthController {
     /** Rotates the refresh token and returns the renewed session credentials. */
     @Operation(summary = "Renew the session", description = "Exchanges a valid refreshToken for a new accessToken and a new refreshToken. "
             + "The old refreshToken becomes unusable: the client must store the new one. "
-            + "Call this when the accessToken has expired (401 response).")
-    @SecurityRequirements // public route: the accessToken is precisely expired at that point
+            + "Protected route: it must be called with a still-valid accessToken.")
+    @PreAuthorize("isAuthenticated()")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Session renewed", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
             @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class))),
-            @ApiResponse(responseCode = "401", description = "Invalid, expired or already used refreshToken: the user must log in again", content = @Content(schema = @Schema(implementation = ApiError.class)))
+            @ApiResponse(responseCode = "401", description = "Missing or invalid accessToken, or invalid, expired or already used refreshToken: the user must log in again", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     @PostMapping("/refresh")
     public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
@@ -79,10 +80,11 @@ public class AuthController {
     }
 
     /** Revokes the session identified by the supplied refresh token. */
-    @Operation(summary = "Logout", description = "Revokes the session. No error if the token is already unknown.")
-    @SecurityRequirements
+    @Operation(summary = "Logout", description = "Revokes the session. Protected route; no error if the refresh token is already unknown.")
+    @PreAuthorize("isAuthenticated()")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Logged out"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid accessToken", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     @PostMapping("/logout")
@@ -97,6 +99,7 @@ public class AuthController {
             @ApiResponse(responseCode = "200", description = "Profile", content = @Content(schema = @Schema(implementation = UserResponse.class))),
             @ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public UserResponse me(@Parameter(hidden = true) @AuthenticationPrincipal AuthUser user) {
         return userService.getById(user.id());

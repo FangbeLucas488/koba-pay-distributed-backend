@@ -3,7 +3,7 @@ package ci.architectjuniors.kobapay.transmngt.controller;
 import java.net.URI;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.transmngt.exception.ApiError;
+import ci.architectjuniors.kobapay.common.exception.ApiError;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.service.TransferReversalService;
 import org.springframework.http.ResponseEntity;

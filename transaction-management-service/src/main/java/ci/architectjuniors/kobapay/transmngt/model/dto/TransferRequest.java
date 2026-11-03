@@ -2,7 +2,7 @@ package ci.architectjuniors.kobapay.transmngt.model.dto;
 
 import java.math.BigDecimal;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.Patterns;
+import ci.architectjuniors.kobapay.common.validation.Patterns;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;

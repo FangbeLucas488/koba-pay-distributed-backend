@@ -1,41 +1,18 @@
 package ci.architectjuniors.kobapay.transmngt.exception;
 
-import java.time.Instant;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import ci.architectjuniors.kobapay.common.exception.ApiError;
+import ci.architectjuniors.kobapay.common.exception.CommonExceptionHandler;
 import jakarta.servlet.http.HttpServletRequest;
 
+/** Common error mapping from kobapay-common, plus the outage of user-wallet-service. */
 @RestControllerAdvice
-public class GlobalExceptionHandler {
-
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest req) {
-        return build(HttpStatus.NOT_FOUND, ex.getMessage(), req, null);
-    }
-
-    @ExceptionHandler({ DuplicateResourceException.class, BusinessRuleException.class })
-    public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest req) {
-        return build(HttpStatus.CONFLICT, ex.getMessage(), req, null);
-    }
-
-    @ExceptionHandler(InsufficientBalanceException.class)
-    public ResponseEntity<ApiError> handleInsufficientBalance(InsufficientBalanceException ex,
-            HttpServletRequest req) {
-        return build(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), req, null);
-    }
+public class GlobalExceptionHandler extends CommonExceptionHandler {
 
     /**
      * user-wallet-service is unavailable. A credit or debit may have been applied, so the transaction
@@ -48,44 +25,5 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(response.getStatusCode())
                 .header(HttpHeaders.RETRY_AFTER, "5")
                 .body(response.getBody());
-    }
-
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
-        return build(HttpStatus.CONFLICT, "Violation d'une contrainte d'intégrité (doublon ou référence existante)",
-                req, null);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest req) {
-        Map<String, String> fields = new LinkedHashMap<>();
-        for (FieldError fe : ex.getBindingResult().getFieldErrors()) {
-            fields.putIfAbsent(fe.getField(), fe.getDefaultMessage());
-        }
-        return build(HttpStatus.BAD_REQUEST, "Données de la requête invalides", req, fields);
-    }
-
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, "Corps de la requête illisible ou mal formé", req, null);
-    }
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
-            HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, "Paramètre '%s' invalide".formatted(ex.getName()), req, null);
-    }
-
-    // Raised by @PreAuthorize in a controller; without this handler it would become a 500.
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest req) {
-        return build(HttpStatus.FORBIDDEN, "Accès refusé", req, null);
-    }
-
-    private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest req,
-            Map<String, String> fieldErrors) {
-        ApiError body = new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message,
-                req.getRequestURI(), fieldErrors);
-        return ResponseEntity.status(status).body(body);
     }
 }

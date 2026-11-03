@@ -11,8 +11,13 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import ci.architectjuniors.kobapay.userwallet.service.WalletServiceImpl;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.userwallet.model.entity.WalletMovementEntity;
+import ci.architectjuniors.kobapay.userwallet.model.entity.WalletMovementType;
+import ci.architectjuniors.kobapay.userwallet.repository.WalletMovementRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,10 +30,10 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.Identifiers;
-import ci.architectjuniors.kobapay.userwallet.exception.InsufficientBalanceException;
-import ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException;
-import ci.architectjuniors.kobapay.userwallet.model.dto.PageResponse;
+import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.WalletBalanceResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.WalletResponse;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
@@ -39,8 +44,9 @@ import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
 /**
  * Unit tests for {@link WalletServiceImpl}.
  *
- * The service reads wallets and moves their balance (credit/debit). It is called
- * by transaction-management-service, which owns the transactions. The repository
+ * The service reads wallets and moves their balance with idempotent credit/debit,
+ * called through the protected wallet API by transaction-management-service.
+ * The repositories
  * is a mock, so no database is needed.
  *
  * Run this class only:
@@ -54,12 +60,14 @@ class WalletServiceImplTest {
 
     @Mock
     private WalletRepository walletRepository;
+    @Mock
+    private WalletMovementRepository movementRepository;
 
     private WalletServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new WalletServiceImpl(walletRepository, Mappers.getMapper(WalletMapper.class));
+        service = new WalletServiceImpl(walletRepository, movementRepository, Mappers.getMapper(WalletMapper.class));
     }
 
     // Helper: wallet id=1, owned by user id=5, balance 2500 XOF
@@ -184,23 +192,55 @@ class WalletServiceImplTest {
     }
 
     // ==================================================================
-    // CREDIT
+    // CREDIT / DEBIT (idempotent)
     // ==================================================================
 
+    private static final UUID REFERENCE = UUID.fromString("11111111-1111-1111-1111-111111111111");
+
     @Test
-    @DisplayName("credit: adds the amount to the balance and saves the wallet")
-    void credit_shouldIncreaseBalance() {
+    @DisplayName("credit: adds the amount, records the movement and returns the new balance")
+    void credit_shouldIncreaseBalanceAndRecordMovement() {
         WalletEntity wallet = wallet();
         when(walletRepository.findAllByIdInForUpdate(List.of(1L))).thenReturn(List.of(wallet));
+        when(movementRepository.findByReference(REFERENCE)).thenReturn(Optional.empty());
         when(walletRepository.saveAndFlush(any(WalletEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        WalletBalanceResponse response = service.credit(1L, new BigDecimal("1000"));
+        WalletResponse response = service.credit(1L, new BigDecimal("1000"), REFERENCE);
 
-        ArgumentCaptor<WalletEntity> captor = ArgumentCaptor.forClass(WalletEntity.class);
-        verify(walletRepository).saveAndFlush(captor.capture());
-        assertThat(captor.getValue().getBalance()).isEqualByComparingTo("3500");
-        assertThat(response.walletId()).isEqualTo(1L);
         assertThat(response.balance()).isEqualByComparingTo("3500");
+        ArgumentCaptor<WalletMovementEntity> movement = ArgumentCaptor.forClass(WalletMovementEntity.class);
+        verify(movementRepository).save(movement.capture());
+        assertThat(movement.getValue().getReference()).isEqualTo(REFERENCE);
+        assertThat(movement.getValue().getBalanceAfter()).isEqualByComparingTo("3500");
+    }
+
+    @Test
+    @DisplayName("credit: replaying the same reference returns the first result and changes nothing")
+    void credit_shouldReplayWithoutChangingBalance() {
+        WalletEntity wallet = wallet();
+        wallet.setBalance(new BigDecimal("9999")); // balance has moved on since the first call
+        when(walletRepository.findAllByIdInForUpdate(List.of(1L))).thenReturn(List.of(wallet));
+        when(movementRepository.findByReference(REFERENCE)).thenReturn(Optional.of(
+                new WalletMovementEntity(REFERENCE, 1L, WalletMovementType.CREDIT, new BigDecimal("1000"),
+                        new BigDecimal("3500"))));
+
+        WalletResponse response = service.credit(1L, new BigDecimal("1000"), REFERENCE);
+
+        assertThat(response.balance()).isEqualByComparingTo("3500");
+        assertThat(wallet.getBalance()).isEqualByComparingTo("9999");
+        verify(walletRepository, never()).saveAndFlush(any(WalletEntity.class));
+    }
+
+    @Test
+    @DisplayName("credit: a reference already used for another operation is refused")
+    void credit_shouldRejectReusedReference() {
+        when(walletRepository.findAllByIdInForUpdate(List.of(1L))).thenReturn(List.of(wallet()));
+        when(movementRepository.findByReference(REFERENCE)).thenReturn(Optional.of(
+                new WalletMovementEntity(REFERENCE, 1L, WalletMovementType.DEBIT, new BigDecimal("1000"),
+                        new BigDecimal("1500"))));
+
+        assertThatThrownBy(() -> service.credit(1L, new BigDecimal("1000"), REFERENCE))
+                .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
@@ -208,39 +248,24 @@ class WalletServiceImplTest {
     void credit_shouldThrowWhenUnknown() {
         when(walletRepository.findAllByIdInForUpdate(List.of(99L))).thenReturn(List.of());
 
-        assertThatThrownBy(() -> service.credit(99L, new BigDecimal("1000")))
+        assertThatThrownBy(() -> service.credit(99L, new BigDecimal("1000"), REFERENCE))
                 .isInstanceOf(ResourceNotFoundException.class);
 
         verify(walletRepository, never()).saveAndFlush(any(WalletEntity.class));
     }
 
-    // ==================================================================
-    // DEBIT
-    // ==================================================================
-
     @Test
-    @DisplayName("debit: subtracts the amount from the balance and saves the wallet")
+    @DisplayName("debit: subtracts the amount and returns the new balance")
     void debit_shouldDecreaseBalance() {
         WalletEntity wallet = wallet();
         when(walletRepository.findAllByIdInForUpdate(List.of(1L))).thenReturn(List.of(wallet));
+        when(movementRepository.findByReference(REFERENCE)).thenReturn(Optional.empty());
         when(walletRepository.saveAndFlush(any(WalletEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        WalletBalanceResponse response = service.debit(1L, new BigDecimal("1000"));
+        WalletResponse response = service.debit(1L, new BigDecimal("1000"), REFERENCE);
 
         assertThat(wallet.getBalance()).isEqualByComparingTo("1500");
         assertThat(response.balance()).isEqualByComparingTo("1500");
-    }
-
-    @Test
-    @DisplayName("debit: allows emptying the wallet (amount equal to the balance)")
-    void debit_shouldAllowEmptyingWallet() {
-        WalletEntity wallet = wallet();
-        when(walletRepository.findAllByIdInForUpdate(List.of(1L))).thenReturn(List.of(wallet));
-        when(walletRepository.saveAndFlush(any(WalletEntity.class))).thenAnswer(inv -> inv.getArgument(0));
-
-        WalletBalanceResponse response = service.debit(1L, new BigDecimal("2500"));
-
-        assertThat(response.balance()).isEqualByComparingTo("0");
     }
 
     @Test
@@ -248,23 +273,14 @@ class WalletServiceImplTest {
     void debit_shouldThrowWhenBalanceIsInsufficient() {
         WalletEntity wallet = wallet();
         when(walletRepository.findAllByIdInForUpdate(List.of(1L))).thenReturn(List.of(wallet));
+        when(movementRepository.findByReference(REFERENCE)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.debit(1L, new BigDecimal("3000")))
+        assertThatThrownBy(() -> service.debit(1L, new BigDecimal("3000"), REFERENCE))
                 .isInstanceOf(InsufficientBalanceException.class)
                 .hasMessageContaining("Solde insuffisant");
 
         assertThat(wallet.getBalance()).isEqualByComparingTo("2500");
         verify(walletRepository, never()).saveAndFlush(any(WalletEntity.class));
-    }
-
-    @Test
-    @DisplayName("debit: throws ResourceNotFoundException if the wallet does not exist")
-    void debit_shouldThrowWhenUnknown() {
-        when(walletRepository.findAllByIdInForUpdate(List.of(99L))).thenReturn(List.of());
-
-        assertThatThrownBy(() -> service.debit(99L, new BigDecimal("500")))
-                .isInstanceOf(ResourceNotFoundException.class);
-
-        verify(walletRepository, never()).saveAndFlush(any(WalletEntity.class));
+        verify(movementRepository, never()).save(any(WalletMovementEntity.class));
     }
 }

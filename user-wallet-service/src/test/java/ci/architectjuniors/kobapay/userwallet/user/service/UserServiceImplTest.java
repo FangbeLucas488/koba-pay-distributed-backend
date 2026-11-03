@@ -1,13 +1,13 @@
 package ci.architectjuniors.kobapay.userwallet.user.service;
 
-import ci.architectjuniors.kobapay.userwallet.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.userwallet.exception.DuplicateResourceException;
-import ci.architectjuniors.kobapay.userwallet.exception.ResourceNotFoundException;
-import ci.architectjuniors.kobapay.userwallet.model.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.UserUpdateRequest;
-import ci.architectjuniors.kobapay.userwallet.model.entity.Role;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import ci.architectjuniors.kobapay.userwallet.model.entity.WalletEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;

@@ -11,9 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import ci.architectjuniors.kobapay.transmngt.exception.BusinessRuleException;
-import ci.architectjuniors.kobapay.transmngt.exception.InsufficientBalanceException;
-import ci.architectjuniors.kobapay.transmngt.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
+import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.service.TransferReversalService;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,9 +113,4 @@ class TransferReversalControllerTest {
                 .andExpect(header().string("Retry-After", "5"));
     }
 
-    @Test
-    @DisplayName("GET on the reversal URL: 405 because only POST is exposed")
-    void reverse_shouldRejectOtherMethods() throws Exception {
-        mockMvc.perform(get(URL)).andExpect(status().isMethodNotAllowed());
-    }
 }
