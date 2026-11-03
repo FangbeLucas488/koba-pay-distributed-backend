@@ -33,6 +33,8 @@ services:
       USER_WALLET_DB_USER: ${USER_WALLET_DB_USER}
       USER_WALLET_DB_PASSWORD: ${USER_WALLET_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      # Public key only: this service verifies the tokens of transaction-management-service, it cannot forge them
+      SERVICE_JWT_PUBLIC_KEY: ${SERVICE_JWT_PUBLIC_KEY:?SERVICE_JWT_PUBLIC_KEY must be set in .env}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
     ports:
       - "8080:8080"
@@ -71,6 +73,8 @@ services:
       TRANSACTION_DB_USER: ${TRANSACTION_DB_USER}
       TRANSACTION_DB_PASSWORD: ${TRANSACTION_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      # Private key: only this service receives it (it signs one short token per balance operation)
+      SERVICE_JWT_PRIVATE_KEY: ${SERVICE_JWT_PRIVATE_KEY:?SERVICE_JWT_PRIVATE_KEY must be set in .env}
       # Inside Docker, "localhost" would be the container itself: use the service name
       # (the USER_WALLET_BASE_URL value of .env is only meant for running outside Docker)
       USER_WALLET_BASE_URL: http://user-wallet-service:8080

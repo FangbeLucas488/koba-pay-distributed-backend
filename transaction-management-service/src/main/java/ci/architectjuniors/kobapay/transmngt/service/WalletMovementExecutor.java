@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
+import ci.architectjuniors.kobapay.transmngt.service.transaction.TransactionRecorder;
+import ci.architectjuniors.kobapay.transmngt.service.user.UserWalletClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

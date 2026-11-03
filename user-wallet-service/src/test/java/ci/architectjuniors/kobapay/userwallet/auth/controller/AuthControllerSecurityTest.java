@@ -16,11 +16,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import ci.architectjuniors.kobapay.common.security.JwtProperties;
 import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
-import ci.architectjuniors.kobapay.userwallet.service.JwtService;
+import ci.architectjuniors.kobapay.userwallet.service.auth.JwtService;
 import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
 import ci.architectjuniors.kobapay.userwallet.controller.AuthController;
-import ci.architectjuniors.kobapay.userwallet.service.AuthService;
-import ci.architectjuniors.kobapay.userwallet.service.UserService;
+import ci.architectjuniors.kobapay.userwallet.service.auth.AuthService;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserService;
 
 /** Only register and login are public; refresh, logout and /me require a valid access token. */
 @WebMvcTest(AuthController.class)

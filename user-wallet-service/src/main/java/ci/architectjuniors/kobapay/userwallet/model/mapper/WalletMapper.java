@@ -4,8 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import ci.architectjuniors.kobapay.common.mapper.MapStructConfig;
-import ci.architectjuniors.kobapay.userwallet.model.dto.WalletBalanceResponse;
-import ci.architectjuniors.kobapay.userwallet.model.dto.WalletResponse;
+import ci.architectjuniors.kobapay.userwallet.model.dto.wallet.WalletBalanceResponse;
+import ci.architectjuniors.kobapay.userwallet.model.dto.wallet.WalletResponse;
 import ci.architectjuniors.kobapay.userwallet.model.entity.WalletEntity;
 
 @Mapper(config = MapStructConfig.class)

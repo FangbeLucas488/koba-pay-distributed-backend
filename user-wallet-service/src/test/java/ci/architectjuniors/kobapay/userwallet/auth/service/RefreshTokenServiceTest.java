@@ -11,11 +11,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.RefreshTokenProperties;
+import ci.architectjuniors.kobapay.userwallet.configuration.properties.RefreshTokenProperties;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
 import ci.architectjuniors.kobapay.userwallet.model.entity.RefreshToken;
 import ci.architectjuniors.kobapay.userwallet.repository.RefreshTokenRepository;
-import ci.architectjuniors.kobapay.userwallet.service.RefreshTokenService;
+import ci.architectjuniors.kobapay.userwallet.service.auth.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

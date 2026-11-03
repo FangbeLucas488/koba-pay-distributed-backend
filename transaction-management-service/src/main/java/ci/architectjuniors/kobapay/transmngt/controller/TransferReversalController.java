@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import ci.architectjuniors.kobapay.common.exception.ApiError;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
-import ci.architectjuniors.kobapay.transmngt.service.TransferReversalService;
+import ci.architectjuniors.kobapay.transmngt.service.transferReversal.TransferReversalService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;

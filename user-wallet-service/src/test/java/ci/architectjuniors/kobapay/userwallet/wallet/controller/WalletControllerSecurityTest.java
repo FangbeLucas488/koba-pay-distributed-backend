@@ -2,11 +2,11 @@ package ci.architectjuniors.kobapay.userwallet.wallet.controller;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ci.architectjuniors.kobapay.userwallet.configuration.security.WalletSecurity;
+import ci.architectjuniors.kobapay.userwallet.service.auth.JwtService;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -16,14 +16,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import ci.architectjuniors.kobapay.common.security.JwtProperties;
-import ci.architectjuniors.kobapay.userwallet.service.JwtService;
 import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
 import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
-import ci.architectjuniors.kobapay.userwallet.configuration.security.WalletSecurity;
 import ci.architectjuniors.kobapay.userwallet.controller.WalletController;
 import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
-import ci.architectjuniors.kobapay.userwallet.service.WalletService;
+import ci.architectjuniors.kobapay.userwallet.service.wallet.WalletService;
 
 /** Verifies authentication and ownership rules for wallet endpoints. */
 @WebMvcTest(WalletController.class)
@@ -89,48 +87,7 @@ class WalletControllerSecurityTest {
 
     @Test
     void user_cannotReadWalletByAnotherUserId_returns403() throws Exception {
-        mvc.perform(get("/api/v1/wallets/by-user/11").header("Authorization", bearer(10L, Role.USER)))
+        mvc.perform(get("/api/v1/wallets/users/11").header("Authorization", bearer(10L, Role.USER)))
                 .andExpect(status().isForbidden());
-    }
-
-    private static final String MOVEMENT_JSON =
-            "{\"amount\": 1000, \"reference\": \"11111111-1111-1111-1111-111111111111\"}";
-
-    @Test
-    void anonymous_cannotCredit_returns401() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT_JSON))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void user_canCredit() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/credit").header("Authorization", bearer(10L, Role.USER))
-                .contentType(MediaType.APPLICATION_JSON).content(MOVEMENT_JSON))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void owner_canDebitOwnWallet() throws Exception {
-        when(walletRepository.existsByIdAndUserId(1L, 10L)).thenReturn(true);
-
-        mvc.perform(post("/api/v1/wallets/1/debit").header("Authorization", bearer(10L, Role.USER))
-                .contentType(MediaType.APPLICATION_JSON).content(MOVEMENT_JSON))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void nonOwner_cannotDebitAnotherWallet_returns403() throws Exception {
-        when(walletRepository.existsByIdAndUserId(1L, 99L)).thenReturn(false);
-
-        mvc.perform(post("/api/v1/wallets/1/debit").header("Authorization", bearer(99L, Role.USER))
-                .contentType(MediaType.APPLICATION_JSON).content(MOVEMENT_JSON))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void admin_canDebitAnyWallet() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/debit").header("Authorization", bearer(1L, Role.ADMIN))
-                .contentType(MediaType.APPLICATION_JSON).content(MOVEMENT_JSON))
-                .andExpect(status().isOk());
     }
 }

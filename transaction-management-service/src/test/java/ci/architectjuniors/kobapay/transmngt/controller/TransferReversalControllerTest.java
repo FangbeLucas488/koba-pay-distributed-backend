@@ -15,7 +15,7 @@ import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
 import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
-import ci.architectjuniors.kobapay.transmngt.service.TransferReversalService;
+import ci.architectjuniors.kobapay.transmngt.service.transferReversal.TransferReversalService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -20,7 +20,7 @@ import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
 import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransferRequest;
-import ci.architectjuniors.kobapay.transmngt.service.TransferService;
+import ci.architectjuniors.kobapay.transmngt.service.transfer.TransferService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

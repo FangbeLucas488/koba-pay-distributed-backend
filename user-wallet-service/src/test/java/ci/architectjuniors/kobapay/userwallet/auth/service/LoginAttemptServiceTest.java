@@ -2,7 +2,7 @@ package ci.architectjuniors.kobapay.userwallet.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ci.architectjuniors.kobapay.userwallet.service.LoginAttemptService;
+import ci.architectjuniors.kobapay.userwallet.service.auth.LoginAttemptService;
 import org.junit.jupiter.api.Test;
 
 /** Verifies the login-attempt threshold and reset behavior. */

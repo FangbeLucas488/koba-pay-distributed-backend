@@ -1,5 +1,6 @@
 package ci.architectjuniors.kobapay.transmngt.configuration;
 
+import ci.architectjuniors.kobapay.transmngt.configuration.properties.ServiceJwtProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,11 +9,12 @@ import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 
 /**
- * WebClient for user-wallet-service's public API. The caller's JWT is added per request by
- * {@code UserWalletClientImpl}, so this client only carries the base URL and default headers.
+ * WebClient for user-wallet-service. Authentication is added per request by {@code UserWalletClientImpl}
+ * (the caller's JWT for reads, a signed service token for balance changes), so this client only
+ * carries the base URL and default headers.
  */
 @Configuration
-@EnableConfigurationProperties(UserWalletClientProperties.class)
+@EnableConfigurationProperties({ UserWalletClientProperties.class, ServiceJwtProperties.class })
 public class WebClientConfig {
 
     @Bean

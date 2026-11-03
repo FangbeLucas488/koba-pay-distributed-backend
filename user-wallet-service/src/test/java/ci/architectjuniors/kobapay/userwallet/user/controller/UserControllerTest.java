@@ -12,7 +12,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,11 +27,11 @@ import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.userwallet.exception.GlobalExceptionHandler;
 import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
 import ci.architectjuniors.kobapay.common.dto.PageResponse;
-import ci.architectjuniors.kobapay.userwallet.model.dto.UserRequest;
-import ci.architectjuniors.kobapay.userwallet.model.dto.UserResponse;
-import ci.architectjuniors.kobapay.userwallet.model.dto.UserUpdateRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserRequest;
+import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserResponse;
+import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserUpdateRequest;
 import ci.architectjuniors.kobapay.common.security.Role;
-import ci.architectjuniors.kobapay.userwallet.service.UserService;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
