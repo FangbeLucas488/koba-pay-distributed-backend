@@ -11,7 +11,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import ci.architectjuniors.kobapay.transmngt.service.ServiceTokenSigner;
+import ci.architectjuniors.kobapay.transmngt.service.ServiceAccessTokenProvider;
 import ci.architectjuniors.kobapay.transmngt.configuration.UserWalletClientProperties;
 import ci.architectjuniors.kobapay.transmngt.exception.*;
 import ci.architectjuniors.kobapay.transmngt.model.dto.BalanceChangeRequest;
@@ -28,6 +28,7 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import reactor.util.retry.Retry;
 
 /**
@@ -40,8 +41,9 @@ import reactor.util.retry.Retry;
  *
  * <p>
  * Two kinds of authentication are used: reads forward the caller's JWT, so user-wallet-service applies
- * its own access rules to that user; balance changes use the internal route with a token signed by
- * this service for that exact operation, never with the caller's JWT.
+ * its own access rules to that user; balance changes use the internal route with the OAuth2 access
+ * token of this service (client credentials, scopes {@code wallet:credit} / {@code wallet:debit}),
+ * never with the caller's JWT.
  */
 @Slf4j
 @Component
@@ -53,13 +55,13 @@ public class UserWalletClientImpl implements UserWalletClient {
 
     private final WebClient webClient;
     private final UserWalletClientProperties properties;
-    private final ServiceTokenSigner tokenSigner;
+    private final ServiceAccessTokenProvider accessTokens;
 
     public UserWalletClientImpl(@Qualifier("userWalletWebClient") WebClient webClient,
-            UserWalletClientProperties properties, ServiceTokenSigner tokenSigner) {
+            UserWalletClientProperties properties, ServiceAccessTokenProvider accessTokens) {
         this.webClient = webClient;
         this.properties = properties;
-        this.tokenSigner = tokenSigner;
+        this.accessTokens = accessTokens;
     }
 
     @Override
@@ -107,19 +109,22 @@ public class UserWalletClientImpl implements UserWalletClient {
     }
 
     /**
-     * Moves a balance through the internal route of user-wallet-service. The token is signed by this
-     * service for this exact operation, and signed again on every attempt (hence the {@code defer}),
-     * so a retry never presents an expired token.
+     * Moves a balance through the internal route of user-wallet-service, authenticated with the access
+     * token of this service. The token is fetched on every attempt (cheap: Spring Security serves it from
+     * its cache and renews it before it expires), so a retry never presents an expired token. Fetching
+     * may call auth-server over the network, hence the elastic scheduler.
      */
     private BigDecimal changeBalance(String operation, Long walletId, BigDecimal amount, UUID reference) {
-        WalletView updated = call(Mono.defer(() -> webClient.post()
-                .uri("/internal/v1/wallets/{id}/{operation}", walletId, operation)
-                .bodyValue(new BalanceChangeRequest(amount, reference))
-                .headers(h -> h.setBearerAuth(tokenSigner.sign(operation, walletId, amount, reference)))
-                .retrieve()
-                .onStatus(HttpStatusCode::isError,
-                        translateErrors(() -> new ResourceNotFoundException(WALLET_RESOURCE, walletId)))
-                .bodyToMono(WalletView.class)));
+        WalletView updated = call(Mono.fromCallable(accessTokens::bearerToken)
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(token -> webClient.post()
+                        .uri("/internal/v1/wallets/{id}/{operation}", walletId, operation)
+                        .bodyValue(new BalanceChangeRequest(amount, reference))
+                        .headers(h -> h.setBearerAuth(token))
+                        .retrieve()
+                        .onStatus(HttpStatusCode::isError,
+                                translateErrors(() -> new ResourceNotFoundException(WALLET_RESOURCE, walletId)))
+                        .bodyToMono(WalletView.class)));
         return updated.balance();
     }
 

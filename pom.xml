@@ -13,6 +13,7 @@
 
     <modules>
         <module>kobapay-common</module>
+        <module>auth-server</module>
         <module>user-wallet-service</module>
         <module>transaction-management-service</module>
     </modules>

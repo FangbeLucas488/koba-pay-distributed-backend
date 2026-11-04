@@ -50,10 +50,12 @@ koba-pay:
     base-url: ${USER_WALLET_BASE_URL:http://localhost:8080}
     response-timeout: 5s
     max-retries: 2
-  service-jwt:
-    # RSA private key (PKCS#8, Base64 DER or PEM): signs the per-operation tokens sent to user-wallet-service.
-    # Only this service holds it; never share it nor commit it.
-    private-key: ${SERVICE_JWT_PRIVATE_KEY}
+  auth-server:
+    # OAuth2 client credentials: this service gets its access token for user-wallet-service from auth-server.
+    issuer: ${AUTH_SERVER_ISSUER:http://localhost:9000}
+    client-id: transaction-management-service
+    # Never commit the secret: it comes from the environment (.env).
+    client-secret: ${TRANSACTION_CLIENT_SECRET}
 
 springdoc:
   api-docs:

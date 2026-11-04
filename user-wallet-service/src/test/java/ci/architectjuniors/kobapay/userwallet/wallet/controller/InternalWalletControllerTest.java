@@ -31,7 +31,7 @@ import ci.architectjuniors.kobapay.userwallet.service.wallet.WalletService;
 
 /**
  * Unit tests for {@link InternalWalletController}: HTTP codes and JSON only, with the service mocked.
- * Who may call these routes (service token) is covered by InternalWalletControllerSecurityTest.
+ * Who may call these routes (OAuth2 scope) is covered by InternalWalletControllerSecurityTest.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("InternalWalletController")
