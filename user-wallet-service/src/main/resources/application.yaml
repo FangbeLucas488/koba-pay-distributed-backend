@@ -60,6 +60,7 @@ koba-pay:
     description: Users, authentication, roles and wallets of the Koba-Pay Mobile Money Super App. Amounts are in XOF (no decimals).
     version: 1.0.0
     server-url: http://localhost:8080
-  service-jwt:
-    # RSA public key (Base64 X.509 DER, or PEM) of transaction-management-service: it can verify tokens, never forge them.
-    public-key: ${SERVICE_JWT_PUBLIC_KEY}
+  auth-server:
+    # Must equal the issuer of auth-server. The public keys are read from <issuer>/oauth2/jwks.
+    issuer: ${AUTH_SERVER_ISSUER:http://localhost:9000}
+    audience: user-wallet-service

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: auth-server
+  config:
+    import:
+      - "optional:file:.env[.properties]"
+      - "optional:file:../.env[.properties]"
+
+server:
+  port: 9000
+
+koba-pay:
+  auth-server:
+    # Must be identical in auth-server, user-wallet-service and transaction-management-service.
+    issuer: ${AUTH_SERVER_ISSUER:http://localhost:9000}
+    # RSA private key (PKCS#8, Base64 DER or PEM) that signs the tokens. Never share it nor commit it.
+    private-key: ${AUTH_SERVER_PRIVATE_KEY}
+    audience: user-wallet-service
+    access-token-ttl: 5m
+    transaction-client-id: transaction-management-service
+    transaction-client-secret: ${TRANSACTION_CLIENT_SECRET}
+
+logging:
+  level:
+    root: INFO

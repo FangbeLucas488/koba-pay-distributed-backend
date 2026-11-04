@@ -1,26 +1,23 @@
 package ci.architectjuniors.kobapay.userwallet.wallet.controller;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.security.GeneralSecurityException;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.Date;
 import java.util.UUID;
 
-import ci.architectjuniors.kobapay.userwallet.service.auth.JwtService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,36 +28,25 @@ import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
 import ci.architectjuniors.kobapay.userwallet.configuration.InternalSecurityConfig;
 import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
-import ci.architectjuniors.kobapay.userwallet.configuration.ServiceTokenGuard;
 import ci.architectjuniors.kobapay.userwallet.controller.InternalWalletController;
+import ci.architectjuniors.kobapay.userwallet.service.auth.JwtService;
 import ci.architectjuniors.kobapay.userwallet.service.wallet.WalletService;
-import io.jsonwebtoken.Jwts;
 
 /**
- * Verifies that only a service token issued for the exact request can move a balance: a user JWT (even
- * an administrator's), a forged or expired token, and a genuine token reused for another amount, wallet
- * or operation are all refused.
+ * Who may move a balance: only a caller holding an access token whose scope matches the route.
+ * The signature, issuer and audience checks belong to Spring's JwtDecoder (stubbed here); these tests
+ * cover our own rules: the scope per route, and the refusal of user tokens.
  */
 @WebMvcTest(InternalWalletController.class)
 @EnableConfigurationProperties(JwtProperties.class)
-@Import({ SecurityConfig.class, InternalSecurityConfig.class, JwtService.class, SecurityErrorHandler.class,
-        ServiceTokenGuard.class })
+@Import({ SecurityConfig.class, InternalSecurityConfig.class, JwtService.class, SecurityErrorHandler.class })
 @TestPropertySource(properties = {
         "app.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         "app.jwt.expiration=30m",
         "app.jwt.issuer=koba-pay-test" })
 class InternalWalletControllerSecurityTest {
 
-    private static final UUID REFERENCE = UUID.fromString("11111111-1111-1111-1111-111111111111");
-    // The service key pair stands for transaction-management-service; the other one is an attacker's.
-    private static final KeyPair SERVICE_KEYS = newKeyPair();
-    private static final KeyPair ATTACKER_KEYS = newKeyPair();
-
-    @DynamicPropertySource
-    static void servicePublicKey(DynamicPropertyRegistry registry) {
-        registry.add("koba-pay.service-jwt.public-key",
-                () -> Base64.getEncoder().encodeToString(SERVICE_KEYS.getPublic().getEncoded()));
-    }
+    private static final String BODY = "{\"amount\": 1000, \"reference\": \"" + UUID.randomUUID() + "\"}";
 
     @Autowired
     MockMvc mvc;
@@ -68,85 +54,50 @@ class InternalWalletControllerSecurityTest {
     JwtService jwt;
     @MockitoBean
     WalletService walletService;
+    @MockitoBean
+    JwtDecoder serviceJwtDecoder;
 
-    private static KeyPair newKeyPair() {
-        try {
-            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-            generator.initialize(2048);
-            return generator.generateKeyPair();
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException(e);
-        }
+    @BeforeEach
+    void rejectTokensNotIssuedByAuthServer() {
+        // A user token (HS256) is not signed by auth-server: the real decoder refuses it the same way.
+        when(serviceJwtDecoder.decode(anyString())).thenThrow(new BadJwtException("Invalid signature"));
     }
 
-    /** Builds a token exactly like transaction-management-service does. */
-    private static String token(KeyPair signer, String operation, long walletId, String amount, Instant issuedAt,
-            Duration lifetime) {
-        return Jwts.builder()
-                .issuer("transaction-management-service")
-                .audience().add("user-wallet-service").and()
-                .id(UUID.randomUUID().toString())
-                .issuedAt(Date.from(issuedAt))
-                .expiration(Date.from(issuedAt.plus(lifetime)))
-                .claim("op", operation)
-                .claim("walletId", walletId)
-                .claim("amount", amount)
-                .claim("reference", REFERENCE.toString())
-                .signWith(signer.getPrivate(), Jwts.SIG.RS256)
-                .compact();
-    }
-
-    private static String validToken(String operation, long walletId) {
-        return token(SERVICE_KEYS, operation, walletId, "1000", Instant.now(), Duration.ofSeconds(30));
-    }
-
-    private ResultActions call(String path, String bearer, long amount) throws Exception {
-        String body = "{\"amount\": " + amount + ", \"reference\": \"" + REFERENCE + "\"}";
-        return mvc.perform(post(path).header("Authorization", "Bearer " + bearer)
-                .contentType(MediaType.APPLICATION_JSON).content(body));
+    private ResultActions call(String path, String scope) throws Exception {
+        var request = post(path).contentType(MediaType.APPLICATION_JSON).content(BODY);
+        return mvc.perform(scope == null ? request
+                : request.with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_" + scope))));
     }
 
     @Test
     void userJwt_evenAdmin_cannotUseInternalRoutes_returns401() throws Exception {
-        call("/internal/v1/wallets/1/credit", jwt.generate(1L, Role.ADMIN), 1000).andExpect(status().isUnauthorized());
+        mvc.perform(post("/internal/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(BODY)
+                .header("Authorization", "Bearer " + jwt.generate(1L, Role.ADMIN)))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void tokenSignedWithAnotherKey_returns401() throws Exception {
-        String forged = token(ATTACKER_KEYS, "credit", 1, "1000", Instant.now(), Duration.ofSeconds(30));
-        call("/internal/v1/wallets/1/credit", forged, 1000).andExpect(status().isUnauthorized());
+    void noToken_returns401() throws Exception {
+        call("/internal/v1/wallets/1/credit", null).andExpect(status().isUnauthorized());
     }
 
     @Test
-    void expiredToken_returns401() throws Exception {
-        String expired = token(SERVICE_KEYS, "credit", 1, "1000", Instant.now().minusSeconds(120),
-                Duration.ofSeconds(30));
-        call("/internal/v1/wallets/1/credit", expired, 1000).andExpect(status().isUnauthorized());
+    void creditScope_canCredit_returns200() throws Exception {
+        call("/internal/v1/wallets/1/credit", "wallet:credit").andExpect(status().isOk());
     }
 
     @Test
-    void longLivedToken_returns401() throws Exception {
-        String longLived = token(SERVICE_KEYS, "credit", 1, "1000", Instant.now(), Duration.ofMinutes(10));
-        call("/internal/v1/wallets/1/credit", longLived, 1000).andExpect(status().isUnauthorized());
+    void debitScope_canDebit_returns200() throws Exception {
+        call("/internal/v1/wallets/1/debit", "wallet:debit").andExpect(status().isOk());
     }
 
     @Test
-    void tokenForTheSameRequest_returns200() throws Exception {
-        call("/internal/v1/wallets/1/credit", validToken("credit", 1), 1000).andExpect(status().isOk());
+    void creditScope_cannotDebit_returns403() throws Exception {
+        call("/internal/v1/wallets/1/debit", "wallet:credit").andExpect(status().isForbidden());
     }
 
     @Test
-    void tokenReusedForAnotherAmount_returns403() throws Exception {
-        call("/internal/v1/wallets/1/credit", validToken("credit", 1), 999_999).andExpect(status().isForbidden());
-    }
-
-    @Test
-    void creditTokenReusedForDebit_returns403() throws Exception {
-        call("/internal/v1/wallets/1/debit", validToken("credit", 1), 1000).andExpect(status().isForbidden());
-    }
-
-    @Test
-    void tokenReusedForAnotherWallet_returns403() throws Exception {
-        call("/internal/v1/wallets/2/credit", validToken("credit", 1), 1000).andExpect(status().isForbidden());
+    void debitScope_cannotCredit_returns403() throws Exception {
+        call("/internal/v1/wallets/1/credit", "wallet:debit").andExpect(status().isForbidden());
     }
 }
