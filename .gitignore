@@ -6,3 +6,5 @@
 .env.*
 !.env.example
 .github
+target/
+**/target/
