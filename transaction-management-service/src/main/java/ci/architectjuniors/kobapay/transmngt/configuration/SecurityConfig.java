@@ -9,12 +9,12 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import ci.architectjuniors.kobapay.common.security.SecurityDefaults;
 import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
-import ci.architectjuniors.kobapay.common.security.TokenParser;
+import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
 
 /**
  * transaction-management-service is an independent service with its own protection: it manages no
- * accounts (no login or refresh here), verifies the bearer JWT signed by user-wallet-service, and
- * every business route requires authentication plus a role/ownership check ({@code @PreAuthorize}).
+ * accounts (no login or refresh here), validates the bearer JWT signed by Keycloak, and
+ * every business route requires authentication plus a role, scope or ownership check ({@code @PreAuthorize}).
  */
 @Configuration
 @EnableWebSecurity
@@ -22,9 +22,9 @@ import ci.architectjuniors.kobapay.common.security.TokenParser;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, TokenParser tokenParser, SecurityErrorHandler errors)
+    SecurityFilterChain filterChain(HttpSecurity http, KeycloakJwtAuthenticationConverter converter, SecurityErrorHandler errors)
             throws Exception {
-        SecurityDefaults.baseline(http, tokenParser, errors)
+        SecurityDefaults.baseline(http, converter, errors)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(SecurityDefaults.TECHNICAL_PATHS).permitAll()
                         .anyRequest().authenticated());

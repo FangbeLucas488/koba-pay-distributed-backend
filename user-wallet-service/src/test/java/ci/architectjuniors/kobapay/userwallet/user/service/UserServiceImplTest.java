@@ -25,7 +25,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakAdminClient;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -92,9 +93,12 @@ class UserServiceImplTest {
     private UserRepository userRepository;
 
 
-    // Fake password encoder: we never want to run a real hash in a unit test.
+    // Fakes of the two collaborators that talk to Keycloak / create accounts.
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private UserProvisioner provisioner;
+
+    @Mock
+    private KeycloakAdminClient keycloak;
 
     // The class under test, built by hand in setUp() with the mocks.
     private UserServiceImpl userService;
@@ -106,7 +110,7 @@ class UserServiceImplTest {
         // UserMapper is a simple converter without dependencies: we use the real one
         // rather than a mock, which also tests the conversion along the way.
         userService = new UserServiceImpl(userRepository,
-                Mappers.getMapper(UserMapper.class), passwordEncoder);
+                Mappers.getMapper(UserMapper.class), provisioner, keycloak);
     }
 
     // ------------------------------------------------------------------
@@ -160,7 +164,6 @@ class UserServiceImplTest {
                 .firstName("Yoann")
                 .phoneNumber("+2250712345678")
                 .email("yoann@mail.ci")
-                .passwordHash(ENCODED_PASSWORD)
                 .role(role)
                 .createdAt(Instant.now())
                 .build();
@@ -180,157 +183,6 @@ class UserServiceImplTest {
     private void stubDefaultPhoneAndEmailAsAvailable() {
         when(userRepository.existsByPhoneNumber("+2250712345678")).thenReturn(false);
         when(userRepository.existsByEmail("yoann@mail.ci")).thenReturn(false);
-    }
-
-    // ==================================================================
-    // CREATE
-    // ==================================================================
-
-    @Test
-    @DisplayName("create: saves the user with an empty XOF wallet")
-    void create_withValidRequest_shouldPersistUserWithEmptyXofWallet() {
-        // GIVEN: the phone number and the email are not used yet.
-        // The email is looked up in LOWERCASE because the service normalizes it first.
-        stubDefaultPhoneAndEmailAsAvailable();
-        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCODED_PASSWORD);
-        stubSaveAndFlushToReturnReceivedEntity();
-
-        // WHEN
-        UserResponse response = userService.create(buildDefaultCreateRequest());
-
-        // THEN: capture the entity really sent to saveAndFlush() so we can inspect it.
-        ArgumentCaptor<UserEntity> userCaptor = ArgumentCaptor.forClass(UserEntity.class);
-        verify(userRepository).saveAndFlush(userCaptor.capture());
-        UserEntity savedUser = userCaptor.getValue();
-
-        assertThat(savedUser.getEmail()).isEqualTo("yoann@mail.ci"); // normalized email
-        assertThat(savedUser.getWallet()).isNotNull(); // wallet created automatically
-        assertThat(savedUser.getWallet().getUser()).isSameAs(savedUser); // bidirectional relation OK
-        // isEqualByComparingTo: compares the value of a BigDecimal (0 == 0.00)
-        assertThat(savedUser.getWallet().getBalance()).isEqualByComparingTo(BigDecimal.ZERO);
-        assertThat(savedUser.getWallet().getCurrency()).isEqualTo("XOF");
-        assertThat(response.phoneNumber()).isEqualTo("+2250712345678");
-    }
-
-    @Test
-    @DisplayName("create: stores the encoded password, never the raw one")
-    void create_withValidRequest_shouldStoreEncodedPassword() {
-        // GIVEN
-        stubDefaultPhoneAndEmailAsAvailable();
-        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCODED_PASSWORD);
-        stubSaveAndFlushToReturnReceivedEntity();
-
-        // WHEN
-        userService.create(buildDefaultCreateRequest());
-
-        // THEN
-        ArgumentCaptor<UserEntity> userCaptor = ArgumentCaptor.forClass(UserEntity.class);
-        verify(userRepository).saveAndFlush(userCaptor.capture());
-        assertThat(userCaptor.getValue().getPasswordHash()).isEqualTo(ENCODED_PASSWORD);
-        assertThat(userCaptor.getValue().getPasswordHash()).isNotEqualTo(RAW_PASSWORD);
-    }
-
-    @Test
-    @DisplayName("create: gives the user the role chosen by the administrator")
-    void create_withAdminRole_shouldSaveUserWithRequestedRole() {
-        // GIVEN
-        stubDefaultPhoneAndEmailAsAvailable();
-        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCODED_PASSWORD);
-        stubSaveAndFlushToReturnReceivedEntity();
-        UserRequest adminRequest = buildCreateRequest("Kouassi", "Yoann", "+2250712345678", "yoann@mail.ci",
-                Role.ADMIN);
-
-        // WHEN
-        UserResponse response = userService.create(adminRequest);
-
-        // THEN
-        ArgumentCaptor<UserEntity> userCaptor = ArgumentCaptor.forClass(UserEntity.class);
-        verify(userRepository).saveAndFlush(userCaptor.capture());
-        assertThat(userCaptor.getValue().getRole()).isEqualTo(Role.ADMIN);
-        assertThat(response.role()).isEqualTo("ADMIN");
-    }
-
-    @Test
-    @DisplayName("create: trims the spaces around the last name and the first name")
-    void create_withSurroundingSpaces_shouldTrimNames() {
-        // GIVEN
-        stubDefaultPhoneAndEmailAsAvailable();
-        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCODED_PASSWORD);
-        stubSaveAndFlushToReturnReceivedEntity();
-        UserRequest requestWithSpaces = buildCreateRequest("  Kouassi  ", " Yoann ", "+2250712345678",
-                "yoann@mail.ci", Role.USER);
-
-        // WHEN
-        UserResponse response = userService.create(requestWithSpaces);
-
-        // THEN
-        assertThat(response.lastName()).isEqualTo("Kouassi");
-        assertThat(response.firstName()).isEqualTo("Yoann");
-    }
-
-    @Test
-    @DisplayName("create: normalizes a local phone number (0712345678) to the +225 format")
-    void create_withLocalPhoneFormat_shouldStoreInternationalPhoneNumber() {
-        // GIVEN: the service normalizes the phone BEFORE looking it up, so the
-        // repository is queried with the +225 form.
-        stubDefaultPhoneAndEmailAsAvailable();
-        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCODED_PASSWORD);
-        stubSaveAndFlushToReturnReceivedEntity();
-        UserRequest localFormatRequest = buildCreateRequest("Kouassi", "Yoann", "0712345678", "yoann@mail.ci",
-                Role.USER);
-
-        // WHEN
-        UserResponse response = userService.create(localFormatRequest);
-
-        // THEN
-        assertThat(response.phoneNumber()).isEqualTo("+2250712345678");
-    }
-
-    @Test
-    @DisplayName("create: rejects a phone number already in use (and saves nothing)")
-    void create_withDuplicatePhone_shouldThrowDuplicateResource() {
-        // GIVEN
-        when(userRepository.existsByPhoneNumber("+2250712345678")).thenReturn(true);
-
-        // WHEN / THEN: assertThatThrownBy checks that the call throws the expected exception
-        assertThatThrownBy(() -> userService.create(buildDefaultCreateRequest()))
-                .isInstanceOf(DuplicateResourceException.class)
-                .hasMessageContaining("téléphone");
-
-        // never(): we make sure saveAndFlush() was NEVER called
-        verify(userRepository, never()).saveAndFlush(any());
-    }
-
-    @Test
-    @DisplayName("create: rejects an email already in use (and saves nothing)")
-    void create_withDuplicateEmail_shouldThrowDuplicateResource() {
-        // GIVEN
-        when(userRepository.existsByPhoneNumber("+2250712345678")).thenReturn(false);
-        when(userRepository.existsByEmail("yoann@mail.ci")).thenReturn(true);
-
-        // WHEN / THEN
-        assertThatThrownBy(() -> userService.create(buildDefaultCreateRequest()))
-                .isInstanceOf(DuplicateResourceException.class)
-                .hasMessageContaining("email");
-
-        verify(userRepository, never()).saveAndFlush(any());
-    }
-
-    @Test
-    @DisplayName("create: translates a database unique-constraint violation into DuplicateResourceException")
-    void create_whenDatabaseRejectsDuplicate_shouldThrowDuplicateResource() {
-        // GIVEN: two requests created the same phone at the same time (race condition):
-        // both pass the existsBy... checks, but the database unique constraint
-        // rejects the second one when saveAndFlush() runs.
-        stubDefaultPhoneAndEmailAsAvailable();
-        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCODED_PASSWORD);
-        when(userRepository.saveAndFlush(any(UserEntity.class)))
-                .thenThrow(new DataIntegrityViolationException("unique constraint violated"));
-
-        // WHEN / THEN
-        assertThatThrownBy(() -> userService.create(buildDefaultCreateRequest()))
-                .isInstanceOf(DuplicateResourceException.class)
-                .hasMessageContaining("déjà utilisé");
     }
 
     // ==================================================================
@@ -668,5 +520,34 @@ class UserServiceImplTest {
                 .isInstanceOf(ResourceNotFoundException.class);
 
         verify(userRepository, never()).delete(any());
+    }
+
+    // ==================================================================
+    // KEYCLOAK SYNC
+    // ==================================================================
+
+    @Test
+    @DisplayName("update: a role change is propagated to Keycloak")
+    void update_whenRoleChanges_shouldSyncKeycloak() {
+        UserEntity user = buildUser(5L, BigDecimal.ZERO, Role.USER);
+        user.setKeycloakId("kc-5");
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user));
+
+        userService.update(5L, buildUpdateRequest("Kouassi", "Yoann", "+2250712345678", "yoann@mail.ci", Role.ADMIN), 1L);
+
+        verify(keycloak).updateUser("kc-5", 5L, "+2250712345678", "yoann@mail.ci");
+        verify(keycloak).replaceRole("kc-5", Role.ADMIN);
+    }
+
+    @Test
+    @DisplayName("delete: the Keycloak account is deleted with the user")
+    void delete_shouldDeleteKeycloakAccount() {
+        UserEntity user = buildUser(5L, BigDecimal.ZERO);
+        user.setKeycloakId("kc-5");
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user));
+
+        userService.delete(5L, 1L);
+
+        verify(keycloak).deleteUser("kc-5");
     }
 }

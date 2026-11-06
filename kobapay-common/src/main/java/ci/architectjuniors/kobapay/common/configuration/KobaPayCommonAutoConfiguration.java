@@ -5,11 +5,18 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
-import ci.architectjuniors.kobapay.common.security.JwtProperties;
-import ci.architectjuniors.kobapay.common.security.JwtTokenParser;
+import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
+import ci.architectjuniors.kobapay.common.security.KeycloakSecurityProperties;
 import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
-import ci.architectjuniors.kobapay.common.security.TokenParser;
+import java.util.List;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -17,15 +24,31 @@ import tools.jackson.databind.json.JsonMapper;
  * library package is needed. A service can override a bean by declaring its own.
  */
 @AutoConfiguration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties(KeycloakSecurityProperties.class)
 @Import({ CorsConfig.class, OpenApiConfig.class })
 public class KobaPayCommonAutoConfiguration {
 
-    /** Verify-only parser; skipped in the service that issues tokens and provides its own {@link TokenParser}. */
+    /**
+     * Decoder for the Keycloak access tokens. A token is accepted only if all of this holds: RS256 signature
+     * checked against the realm public keys (downloaded lazily from the JWKS endpoint and cached, so Keycloak
+     * may start after the service), not expired, {@code iss} equal to the configured issuer, and {@code aud}
+     * containing the name of this service.
+     */
     @Bean
-    @ConditionalOnMissingBean(TokenParser.class)
-    public JwtTokenParser jwtTokenParser(JwtProperties properties) {
-        return new JwtTokenParser(properties);
+    @ConditionalOnMissingBean(JwtDecoder.class)
+    public JwtDecoder keycloakJwtDecoder(KeycloakSecurityProperties properties) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.resolvedJwkSetUri()).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<Jwt>(
+                JwtValidators.createDefaultWithIssuer(properties.issuer()),
+                new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
+                        audience -> audience != null && audience.contains(properties.audience()))));
+        return decoder;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public KeycloakJwtAuthenticationConverter keycloakJwtAuthenticationConverter() {
+        return new KeycloakJwtAuthenticationConverter();
     }
 
     @Bean

@@ -42,7 +42,7 @@ public class TransferReversalController {
             @ApiResponse(responseCode = "409", description = "Already reversed, not the sender's last transaction, or concurrent balance update", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "422", description = "The recipient no longer has enough balance", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_transfer:reverse')")
     @PostMapping("/{transferReference}/reversal")
     public ResponseEntity<TransactionResponse> reverse(@PathVariable UUID transferReference) {
         TransactionResponse refund = transferReversalService.reverse(transferReference);
@@ -50,4 +50,4 @@ public class TransferReversalController {
                 .path("/api/v1/transactions/{id}").buildAndExpand(refund.id()).toUri();
         return ResponseEntity.created(location).body(refund);
     }
-}
+}

@@ -12,7 +12,7 @@ import ci.architectjuniors.kobapay.userwallet.model.dto.wallet.WalletResponse;
 /**
  * Wallet business logic. Wallet creation is automatic (when the user is created), and wallet
  * deletion follows user deletion. Transactions are owned by transaction-management-service,
- * which calls the internal credit/debit endpoints to move the balance.
+ * which calls the credit/debit endpoints of WalletController (service scopes) to move the balance.
  */
 public interface WalletService {
 

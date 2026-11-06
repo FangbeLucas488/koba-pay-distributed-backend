@@ -35,7 +35,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
-@Tag(name = "Auth", description = "Registration, login and session renewal")
+@Tag(name = "Auth", description = "Registration, login and session renewal (credentials and sessions are managed by Keycloak)")
 public class AuthController {
 
     private final AuthService authService;
@@ -71,12 +71,12 @@ public class AuthController {
     /** Rotates the refresh token and returns the renewed session credentials. */
     @Operation(summary = "Renew the session", description = "Exchanges a valid refreshToken for a new accessToken and a new refreshToken. "
             + "The old refreshToken becomes unusable: the client must store the new one. "
-            + "Protected route: it must be called with a still-valid accessToken.")
-    @PreAuthorize("isAuthenticated()")
+            + "Public route: the refreshToken is the credential, so it works even when the accessToken has expired.")
+    @SecurityRequirements
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Session renewed", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
             @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class))),
-            @ApiResponse(responseCode = "401", description = "Missing or invalid accessToken, or invalid, expired or already used refreshToken: the user must log in again", content = @Content(schema = @Schema(implementation = ApiError.class)))
+            @ApiResponse(responseCode = "401", description = "Invalid, expired or already used refreshToken: the user must log in again", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     @PostMapping("/refresh")
     public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
@@ -84,11 +84,10 @@ public class AuthController {
     }
 
     /** Revokes the session identified by the supplied refresh token. */
-    @Operation(summary = "Logout", description = "Revokes the session. Protected route; no error if the refresh token is already unknown.")
-    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Logout", description = "Ends the Keycloak session. Public route (the refreshToken is the credential); no error if the refresh token is already invalid.")
+    @SecurityRequirements
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Logged out"),
-            @ApiResponse(responseCode = "401", description = "Missing or invalid accessToken", content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
     @PostMapping("/logout")
@@ -108,4 +107,4 @@ public class AuthController {
     public UserResponse me(@Parameter(hidden = true) @AuthenticationPrincipal AuthUser user) {
         return userService.getById(user.id());
     }
-}
+}

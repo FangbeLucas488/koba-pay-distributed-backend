@@ -18,6 +18,7 @@ public class WalletSecurity {
     public boolean isOwner(Long walletId, Authentication authentication) {
         return authentication != null
                 && authentication.getPrincipal() instanceof AuthUser user
+                && user.id() != null
                 && walletRepository.existsByIdAndUserId(walletId, user.id());
     }
-}
+}

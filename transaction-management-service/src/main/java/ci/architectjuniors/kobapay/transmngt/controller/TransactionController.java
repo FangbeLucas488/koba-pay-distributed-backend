@@ -72,12 +72,16 @@ public class TransactionController {
                     content = @Content(schema = @Schema(implementation = TransactionResponse.class))),
             @ApiResponse(responseCode = "400", description = "Invalid data",
                     content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "403", description = "Missing scope wallet:deposit or wallet:withdraw",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "404", description = "No wallet for this user",
                     content = @Content(schema = @Schema(implementation = ApiError.class))),
             @ApiResponse(responseCode = "422", description = "Insufficient balance for withdrawal",
                     content = @Content(schema = @Schema(implementation = ApiError.class)))
     })
-    @PreAuthorize("isAuthenticated()")
+    // The scope decides: wallet:deposit for a deposit, wallet:withdraw for a withdrawal (granted per user by Keycloak).
+    @PreAuthorize("(#request.type().name() == 'DEPOSIT' and hasAuthority('SCOPE_wallet:deposit'))"
+            + " or (#request.type().name() == 'WITHDRAWAL' and hasAuthority('SCOPE_wallet:withdraw'))")
     @PostMapping("/me")
     public ResponseEntity<TransactionResponse> createMine(
             @Valid @RequestBody MyTransactionRequest request,
@@ -182,4 +186,4 @@ public class TransactionController {
         transactionService.delete(id);
         return ResponseEntity.noContent().build();
     }
-}
+}

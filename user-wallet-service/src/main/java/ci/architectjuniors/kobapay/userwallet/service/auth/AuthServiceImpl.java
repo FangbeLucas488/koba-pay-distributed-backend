@@ -1,165 +1,99 @@
 package ci.architectjuniors.kobapay.userwallet.service.auth;
-import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
-import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
-import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
-import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
+
+import org.springframework.stereotype.Service;
+
 import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
 import ci.architectjuniors.kobapay.userwallet.model.dto.auth.AuthResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.auth.LoginRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.auth.RefreshRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.auth.RegisterRequest;
-import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
-import ci.architectjuniors.kobapay.userwallet.model.entity.WalletEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
+import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakTokenClient;
+import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakTokens;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
+import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * Authentication logic: registration, login, session renewal and logout.
+ * Authentication logic. Keycloak owns the credentials and the sessions: this class only translates the
+ * KobaPay API (phone number or email + password, refresh token) into Keycloak calls and attaches the
+ * KobaPay profile to the answer.
  *
- * How the tokens work (read this first if you are new to the project):
- * - accessToken: JWT valid for 1h, sent with every request. Short-lived, so
- * low risk if it leaks.
- * - refreshToken: random value valid for 30 days, used ONLY to obtain a new
- * accessToken without asking for the password again. It is single-use
- * (rotation).
+ * <ul>
+ *   <li>accessToken: JWT issued and signed by Keycloak (identity, role and scopes of the user);</li>
+ *   <li>refreshToken: issued by Keycloak, single-use (rotation), used only to get a new accessToken.</li>
+ * </ul>
  */
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private static final String PHONE_TAKEN = "Ce numéro de téléphone est déjà utilisé";
-    private static final String EMAIL_TAKEN = "Cet email est déjà utilisé";
-
+    private final UserProvisioner provisioner;
+    private final KeycloakTokenClient keycloakTokens;
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
-    private final RefreshTokenService refreshTokenService;
     private final LoginAttemptService attempts;
     private final UserMapper mapper;
-    /**
-     * Dummy hash: same BCrypt cost when the user does not exist (timing attack
-     * protection).
-     */
-    private final String dummyHash;
 
-    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
-                           RefreshTokenService refreshTokenService, LoginAttemptService attempts, UserMapper mapper) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
-        this.refreshTokenService = refreshTokenService;
-        this.attempts = attempts;
-        this.mapper = mapper;
-        this.dummyHash = passwordEncoder.encode("koba-pay-dummy-password");
-    }
-
-    /** Creates a user-role account and its initial zero-balance wallet. */
+    /** Creates a USER account (profile, wallet at 0 XOF, Keycloak credentials) then logs it in. */
     @Override
-    @Transactional
     public AuthResponse register(RegisterRequest request) {
-        String phone = Identifiers.normalizePhone(request.phoneNumber());
-        String email = Identifiers.normalizeEmail(request.email());
-        if (userRepository.existsByPhoneNumber(phone)) {
-            throw new DuplicateResourceException(PHONE_TAKEN);
-        }
-        if (userRepository.existsByEmail(email)) {
-            throw new DuplicateResourceException(EMAIL_TAKEN);
-        }
-
-        UserEntity user = UserEntity.builder()
-                .lastName(request.lastName().trim())
-                .firstName(request.firstName().trim())
-                .phoneNumber(phone)
-                .email(email)
-                .passwordHash(passwordEncoder.encode(request.password()))
-                .role(Role.USER) // never provided by the client
-                .build();
-        user.attachWallet(new WalletEntity());
-
-        UserEntity saved;
-        try {
-            saved = userRepository.saveAndFlush(user);
-        } catch (DataIntegrityViolationException e) { // concurrent registration: the unique constraint catches it
-            throw new DuplicateResourceException("Téléphone ou email déjà utilisé");
-        }
-        return toAuthResponse(saved);
+        UserEntity user = provisioner.provision(request.lastName(), request.firstName(), request.phoneNumber(),
+                request.email(), request.password(), Role.USER); // the role is never provided by the client
+        KeycloakTokens tokens = keycloakTokens.login(user.getPhoneNumber(), request.password());
+        return toAuthResponse(tokens, user);
     }
 
-    /**
-     * No readOnly here: a refresh token is created in the database on every
-     * successful login.
-     */
     @Override
-    @Transactional
     public AuthResponse login(LoginRequest request) {
         String identifier = request.identifier().trim();
         boolean byEmail = identifier.contains("@");
+        // Keycloak usernames are the normalized phone numbers; emails are accepted as login too.
         String key = byEmail ? Identifiers.normalizeEmail(identifier) : Identifiers.normalizePhone(identifier);
 
         if (attempts.isLocked(key)) {
             throw new TooManyAttemptsException();
         }
 
-        Optional<UserEntity> found = byEmail ? userRepository.findByEmail(key)
-                : userRepository.findByPhoneNumber(key);
-        boolean valid = passwordEncoder.matches(request.password(),
-                found.map(UserEntity::getPasswordHash).orElse(dummyHash));
-
-        if (found.isEmpty() || !valid) {
-            attempts.recordFailure(key); // also counted for non-existent accounts: no account enumeration
-            throw new InvalidCredentialsException();
+        KeycloakTokens tokens;
+        try {
+            tokens = keycloakTokens.login(key, request.password());
+        } catch (InvalidCredentialsException e) {
+            attempts.recordFailure(key);
+            throw e;
         }
         attempts.reset(key);
-        return toAuthResponse(found.get());
+
+        UserEntity user = (byEmail ? userRepository.findByEmail(key) : userRepository.findByPhoneNumber(key))
+                .orElse(null);
+        if (user == null) {
+            // Valid Keycloak account without KobaPay profile: do not leave a session open for it.
+            log.warn("Keycloak account without KobaPay profile: {}", key);
+            keycloakTokens.logout(tokens.refreshToken());
+            throw new InvalidCredentialsException();
+        }
+        return toAuthResponse(tokens, user);
     }
 
-    /**
-     * Renews the session: valid refresh token -> new accessToken + new
-     * refresh token.
-     *
-     * WARNING: there is intentionally no @Transactional on this method. If an
-     * already
-     * used token is presented (possible theft), RefreshTokenService revokes the
-     * whole
-     * session and then throws an exception. An enclosing transaction here would
-     * cancel that revocation (rollback).
-     */
     @Override
     public AuthResponse refresh(RefreshRequest request) {
-        // 1. Checks the old token, consumes it and creates a new one (throws an
-        // exception otherwise).
-        var rotation = refreshTokenService.rotate(request.refreshToken());
-
-        // 2. We reload the user from the database: their role may have changed, or the
-        // account may have been deleted.
-        UserEntity user = userRepository.findById(rotation.userId())
-                .orElseThrow(InvalidRefreshTokenException::new);
-
-        // 3. New accessToken. No user profile: the client already has it from
-        // the login.
-        return new AuthResponse(jwtService.generate(user.getId(), user.getRole()), "Bearer",
-                jwtService.expiresInSeconds(), null, rotation.newRawToken());
+        KeycloakTokens tokens = keycloakTokens.refresh(request.refreshToken());
+        // No user profile: the client already has it from the login.
+        return new AuthResponse(tokens.accessToken(), "Bearer", tokens.expiresIn(), null, tokens.refreshToken());
     }
 
-    /** Logout: the session (all its refresh tokens) becomes unusable. */
     @Override
     public void logout(String refreshToken) {
-        refreshTokenService.revoke(refreshToken);
+        keycloakTokens.logout(refreshToken);
     }
 
-    /**
-     * Response shared by register and login: accessToken + profile + refresh token
-     * of a NEW session.
-     */
-    private AuthResponse toAuthResponse(UserEntity user) {
-        String refreshToken = refreshTokenService.issue(user.getId());
-        return new AuthResponse(jwtService.generate(user.getId(), user.getRole()), "Bearer",
-                jwtService.expiresInSeconds(), mapper.toResponse(user), refreshToken);
+    private AuthResponse toAuthResponse(KeycloakTokens tokens, UserEntity user) {
+        return new AuthResponse(tokens.accessToken(), "Bearer", tokens.expiresIn(), mapper.toResponse(user),
+                tokens.refreshToken());
     }
 }
