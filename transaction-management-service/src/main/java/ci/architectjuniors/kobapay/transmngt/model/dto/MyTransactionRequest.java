@@ -21,4 +21,4 @@ public record MyTransactionRequest(
 
         @Schema(description = "Optional description", example = "Cash withdrawal")
         @Size(max = 255, message = "The description must not exceed 255 characters") String description) {
-}
+}

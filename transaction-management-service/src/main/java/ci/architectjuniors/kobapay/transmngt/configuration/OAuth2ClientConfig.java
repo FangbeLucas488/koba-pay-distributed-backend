@@ -13,31 +13,32 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.properties.AuthServerClientProperties;
+import ci.architectjuniors.kobapay.transmngt.configuration.properties.KeycloakClientProperties;
 
 /**
  * OAuth2 client setup (client credentials grant): this service is itself the "user" of
  * user-wallet-service, so there is no login redirect, only a machine-to-machine token request.
  *
- * <p>Spring Security asks auth-server for a token the first time one is needed, keeps it in memory,
+ * <p>Spring Security asks Keycloak for a token the first time one is needed, keeps it in memory,
  * and asks again only when it is about to expire.
  */
 @Configuration
-@EnableConfigurationProperties(AuthServerClientProperties.class)
+@EnableConfigurationProperties(KeycloakClientProperties.class)
 public class OAuth2ClientConfig {
 
     /** Id of the registration used to call user-wallet-service. */
     public static final String WALLET_REGISTRATION_ID = "user-wallet-service";
 
+    // Client scopes of the realm, granted by Keycloak only to this service account (see keycloak/kobapay-realm.json).
     static final String SCOPE_WALLET_CREDIT = "wallet:credit";
     static final String SCOPE_WALLET_DEBIT = "wallet:debit";
 
     @Bean
-    ClientRegistrationRepository clientRegistrationRepository(AuthServerClientProperties properties) {
+    ClientRegistrationRepository clientRegistrationRepository(KeycloakClientProperties properties) {
         ClientRegistration wallet = ClientRegistration.withRegistrationId(WALLET_REGISTRATION_ID)
                 .clientId(properties.clientId())
                 .clientSecret(properties.clientSecret())
-                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)
                 .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
                 .tokenUri(properties.tokenUri())
                 .scope(SCOPE_WALLET_CREDIT, SCOPE_WALLET_DEBIT)

@@ -33,7 +33,7 @@
 		<lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 	</properties>
 	<dependencies>
-		<!-- Shared KobaPay library: exceptions, JWT verification, CORS, OpenAPI, DTOs. Run "mvn install" in kobapay-common first. -->
+		<!-- Shared KobaPay library: exceptions, Keycloak token validation, CORS, OpenAPI, DTOs. Run "mvn install" in kobapay-common first. -->
 		<dependency>
 			<groupId>ci.architectjuniors.kobapay</groupId>
 			<artifactId>kobapay-common</artifactId>
@@ -59,7 +59,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
-		<!-- OAuth2 client: obtains (and caches) the access token that authenticates this service to user-wallet-service -->
+		<!-- OAuth2 resource server: validates the access tokens issued by Keycloak -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+		</dependency>
+		<!-- OAuth2 client: obtains (and caches) from Keycloak the access token that authenticates this service to user-wallet-service -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security-oauth2-client</artifactId>
@@ -162,4 +167,4 @@
 		</plugins>
 	</build>
 
-</project>
+</project>

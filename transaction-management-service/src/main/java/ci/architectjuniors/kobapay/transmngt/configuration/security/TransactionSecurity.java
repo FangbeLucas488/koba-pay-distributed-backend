@@ -23,12 +23,14 @@ public class TransactionSecurity {
     public boolean isOwner(Long transactionId, Authentication authentication) {
         return authentication != null
                 && authentication.getPrincipal() instanceof AuthUser user
+                && user.id() != null
                 && transactionRepository.existsByIdAndUserId(transactionId, user.id());
     }
 
     public boolean isOwnerByReference(UUID reference, Authentication authentication) {
         return authentication != null
                 && authentication.getPrincipal() instanceof AuthUser user
+                && user.id() != null
                 && transactionRepository.existsByReferenceAndUserId(reference, user.id());
     }
 }

@@ -32,4 +32,4 @@ public interface WalletRepository extends JpaRepository<WalletEntity, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from WalletEntity w where w.id in :walletIds order by w.id")
     List<WalletEntity> findAllByIdInForUpdate(@Param("walletIds") Collection<Long> walletIds);
-}
+}

@@ -47,7 +47,7 @@ public class TransferController {
                         @ApiResponse(responseCode = "409", description = "Unknown recipient, transfer to oneself, or concurrent balance update", content = @Content(schema = @Schema(implementation = ApiError.class))),
                         @ApiResponse(responseCode = "422", description = "Insufficient balance", content = @Content(schema = @Schema(implementation = ApiError.class)))
         })
-        @PreAuthorize("isAuthenticated()")
+        @PreAuthorize("hasAuthority('SCOPE_transfer:send')")
         @PostMapping
         public ResponseEntity<TransactionResponse> transfer(@Valid @RequestBody TransferRequest request,
                                                             @Parameter(hidden = true) @AuthenticationPrincipal AuthUser currentUser) {

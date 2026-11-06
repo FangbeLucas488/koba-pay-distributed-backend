@@ -17,16 +17,17 @@ import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import ci.architectjuniors.kobapay.userwallet.model.entity.WalletEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakAdminClient;
 
 /** Implements user management and profile update rules. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -37,30 +38,14 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper mapper;
-    private final PasswordEncoder passwordEncoder;
+    private final UserProvisioner provisioner;
+    private final KeycloakAdminClient keycloak;
 
+    /** Creates the profile, the wallet and the Keycloak account (credentials + role). */
     @Override
-    @Transactional
     public UserResponse create(UserRequest request) {
-        String phone = Identifiers.normalizePhone(request.phoneNumber());
-        String email = Identifiers.normalizeEmail(request.email());
-        if (userRepository.existsByPhoneNumber(phone)) throw new DuplicateResourceException(PHONE_TAKEN);
-        if (userRepository.existsByEmail(email)) throw new DuplicateResourceException(EMAIL_TAKEN);
-
-        UserEntity user = UserEntity.builder()
-                .lastName(request.lastName().trim())
-                .firstName(request.firstName().trim())
-                .phoneNumber(phone)
-                .email(email)
-                .passwordHash(passwordEncoder.encode(request.password()))
-                .role(request.role())
-                .build();
-        user.attachWallet(new WalletEntity());
-        try {
-            return mapper.toResponse(userRepository.saveAndFlush(user));
-        } catch (DataIntegrityViolationException e) {
-            throw new DuplicateResourceException("Téléphone ou email déjà utilisé");
-        }
+        return mapper.toResponse(provisioner.provision(request.lastName(), request.firstName(),
+                request.phoneNumber(), request.email(), request.password(), request.role()));
     }
 
     @Override
@@ -94,7 +79,18 @@ public class UserServiceImpl implements UserService {
         user.setFirstName(request.firstName().trim());
         user.setPhoneNumber(phone);
         user.setEmail(email);
+        Role previousRole = user.getRole();
         user.setRole(request.role());
+
+        // Keycloak holds the login data and the role put in the tokens: keep it in sync.
+        if (user.getKeycloakId() != null) {
+            keycloak.updateUser(user.getKeycloakId(), user.getId(), phone, email);
+            if (previousRole != request.role()) {
+                keycloak.replaceRole(user.getKeycloakId(), request.role());
+            }
+        } else {
+            log.warn("User {} has no Keycloak account: only the KobaPay profile was updated", id);
+        }
         return mapper.toResponse(user);
     }
 
@@ -115,6 +111,9 @@ public class UserServiceImpl implements UserService {
 
         }
         userRepository.delete(user);
+        if (user.getKeycloakId() != null) {
+            keycloak.deleteUser(user.getKeycloakId());
+        }
     }
 
     private UserEntity findOrThrow(Long id) {

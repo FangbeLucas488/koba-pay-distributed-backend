@@ -4,13 +4,16 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +23,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -179,5 +184,34 @@ class WalletControllerTest {
                 mockMvc.perform(get("/api/v1/wallets/phone").param("phoneNumber", "+2250701020304"))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.ownerFirstName").value("Awa"));
+        }
+
+        // ==================================================================
+        // POST /{id}/credit and /{id}/debit (service scopes: see WalletControllerSecurityTest)
+        // ==================================================================
+
+        private static final UUID REFERENCE = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        private static final String MOVEMENT_JSON = "{\"amount\": 1000, \"reference\": \"" + REFERENCE + "\"}";
+
+        @Test
+        @DisplayName("POST /wallets/{id}/credit: 200 and the credited wallet")
+        void credit_shouldReturnWallet() throws Exception {
+                when(walletService.credit(eq(1L), any(BigDecimal.class), eq(REFERENCE))).thenReturn(WALLET);
+
+                mockMvc.perform(post("/api/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON)
+                                .content(MOVEMENT_JSON))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.balance").value(2500));
+        }
+
+        @Test
+        @DisplayName("POST /wallets/{id}/debit: 422 when the balance is insufficient")
+        void debit_shouldReturn422WhenInsufficient() throws Exception {
+                when(walletService.debit(eq(1L), any(BigDecimal.class), eq(REFERENCE)))
+                                .thenThrow(new InsufficientBalanceException(new BigDecimal("500"), new BigDecimal("1000")));
+
+                mockMvc.perform(post("/api/v1/wallets/1/debit").contentType(MediaType.APPLICATION_JSON)
+                                .content(MOVEMENT_JSON))
+                                .andExpect(status().isUnprocessableEntity());
         }
 }

@@ -1,18 +1,44 @@
 name: koba-pay
 services:
-  # ---------------------------------------------------------------- auth-server
-  auth-server:
-    build: ./auth-server
-    container_name: auth-server
+  # ---------------------------------------------------------------- keycloak
+  # Identity provider: credentials, login / refresh / logout, roles and scopes. Dev mode (H2 database kept in a
+  # volume). The realm "kobapay" is imported from ./keycloak/kobapay-realm.json on the FIRST start only.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    container_name: keycloak
     restart: unless-stopped
+    command: start-dev --import-realm
     environment:
-      # Same issuer value in the three services: it is the "iss" claim of every token
-      AUTH_SERVER_ISSUER: http://auth-server:9000
-      # Private key: only this service receives it (it signs the access tokens)
-      AUTH_SERVER_PRIVATE_KEY: ${AUTH_SERVER_PRIVATE_KEY:?AUTH_SERVER_PRIVATE_KEY must be set in .env}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?KEYCLOAK_ADMIN_USER must be set in .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD must be set in .env}
+      # Fixed public address: the "iss" claim of every token is this URL, whoever calls Keycloak (browser, IDE, container).
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:?KEYCLOAK_PUBLIC_URL must be set in .env}
+      # Still lets containers reach Keycloak through http://keycloak:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      # Modest memory: Keycloak is the heaviest container of the stack
+      JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx768m"
+      # Substituted in kobapay-realm.json (${...} placeholders)
+      KOBAPAY_AUTH_CLIENT_SECRET: ${KOBAPAY_AUTH_CLIENT_SECRET:?KOBAPAY_AUTH_CLIENT_SECRET must be set in .env}
+      USER_WALLET_ADMIN_CLIENT_SECRET: ${USER_WALLET_ADMIN_CLIENT_SECRET:?USER_WALLET_ADMIN_CLIENT_SECRET must be set in .env}
       TRANSACTION_CLIENT_SECRET: ${TRANSACTION_CLIENT_SECRET:?TRANSACTION_CLIENT_SECRET must be set in .env}
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak/kobapay-realm.json:/opt/keycloak/data/import/kobapay-realm.json:ro
     ports:
-      - "9000:9000"
+      - "${KEYCLOAK_PORT:-8180}:8080"
+    healthcheck:
+      # The image has no curl: raw HTTP request on the management port (9000) with bash
+      test:
+        - CMD-SHELL
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
 
   # ---------------------------------------------------------------- user-wallet-service
   user-wallet-db:
@@ -41,16 +67,23 @@ services:
     depends_on:
       user-wallet-db:
         condition: service_healthy
-      auth-server:
-        condition: service_started
+      keycloak:
+        condition: service_healthy
     environment:
       # The database is reached through the Docker network, on its internal port
       DB_URL: jdbc:postgresql://user-wallet-db:5432/${USER_WALLET_DB_NAME}
       USER_WALLET_DB_USER: ${USER_WALLET_DB_USER}
       USER_WALLET_DB_PASSWORD: ${USER_WALLET_DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
-      # No key here: the public keys of auth-server are downloaded from <issuer>/oauth2/jwks
-      AUTH_SERVER_ISSUER: http://auth-server:9000
+      # Keycloak: the public URL is the "iss" of the tokens, the base URL is how this container reaches it
+      KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL}
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-kobapay}
+      KOBAPAY_AUTH_CLIENT_SECRET: ${KOBAPAY_AUTH_CLIENT_SECRET:?KOBAPAY_AUTH_CLIENT_SECRET must be set in .env}
+      USER_WALLET_ADMIN_CLIENT_SECRET: ${USER_WALLET_ADMIN_CLIENT_SECRET:?USER_WALLET_ADMIN_CLIENT_SECRET must be set in .env}
+      # First administrator, created at startup (leave BOOTSTRAP_ADMIN_EMAIL empty to disable)
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PHONE: ${BOOTSTRAP_ADMIN_PHONE:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
     ports:
       - "8080:8080"
@@ -84,15 +117,16 @@ services:
         condition: service_healthy
       user-wallet-service:
         condition: service_started
-      auth-server:
-        condition: service_started
+      keycloak:
+        condition: service_healthy
     environment:
       TRANSACTION_DB_URL: jdbc:postgresql://transaction-db:5432/${TRANSACTION_DB_NAME}
       TRANSACTION_DB_USER: ${TRANSACTION_DB_USER}
       TRANSACTION_DB_PASSWORD: ${TRANSACTION_DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
-      # OAuth2 client credentials: the secret of this service, used to get its access token from auth-server
-      AUTH_SERVER_ISSUER: http://auth-server:9000
+      KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL}
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-kobapay}
+      # OAuth2 client credentials: the secret of this service, used to get its access token from Keycloak
       TRANSACTION_CLIENT_SECRET: ${TRANSACTION_CLIENT_SECRET:?TRANSACTION_CLIENT_SECRET must be set in .env}
       # Inside Docker, "localhost" would be the container itself: use the service name
       # (the USER_WALLET_BASE_URL value of .env is only meant for running outside Docker)
@@ -120,3 +154,4 @@ services:
 volumes:
   user_wallet_db_data:
   transaction_db_data:
+  keycloak_data:

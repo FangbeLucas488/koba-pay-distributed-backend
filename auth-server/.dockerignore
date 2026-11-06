@@ -1,3 +1,0 @@
-# Send only the built jar to the Docker daemon
-*
-!target/*.jar

@@ -43,4 +43,4 @@ public class WalletEntity {
     void onCreate() {
         this.createdAt = Instant.now();
     }
-}
+}
