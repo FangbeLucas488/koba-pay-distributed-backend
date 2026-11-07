@@ -1,13 +1,13 @@
 package ci.architectjuniors.kobapay.transmngt.model.dto;
 
-import java.math.BigDecimal;
-
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import java.math.BigDecimal;
 
 @Schema(description = "Deposit or withdrawal on the authenticated user's own wallet")
 public record MyTransactionRequest(
@@ -21,4 +21,4 @@ public record MyTransactionRequest(
 
         @Schema(description = "Optional description", example = "Cash withdrawal")
         @Size(max = 255, message = "The description must not exceed 255 characters") String description) {
-}
+}

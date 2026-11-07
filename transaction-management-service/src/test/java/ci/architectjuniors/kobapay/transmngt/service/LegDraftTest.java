@@ -1,21 +1,19 @@
 package ci.architectjuniors.kobapay.transmngt.service;
 
-import static ci.architectjuniors.kobapay.transmngt.service.ServiceTestData.AMOUNT;
-import static ci.architectjuniors.kobapay.transmngt.service.ServiceTestData.awa;
-import static ci.architectjuniors.kobapay.transmngt.service.ServiceTestData.leg;
-import static ci.architectjuniors.kobapay.transmngt.service.ServiceTestData.moussa;
-import static ci.architectjuniors.kobapay.transmngt.service.ServiceTestData.transferLeg;
-import static org.assertj.core.api.Assertions.assertThat;
-
-import java.util.UUID;
-
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionStatus;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Tests how {@link LegDraft} factories define each leg's direction and relationships. */
+import java.util.UUID;
+
+import static ci.architectjuniors.kobapay.transmngt.service.ServiceTestData.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Tests how {@link LegDraft} factories define each leg's direction and relationships.
+ */
 @DisplayName("LegDraft")
 class LegDraftTest {
 

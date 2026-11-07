@@ -1,7 +1,5 @@
 package ci.architectjuniors.kobapay.userwallet.service.auth;
 
-import org.springframework.stereotype.Service;
-
 import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
 import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
@@ -18,6 +16,7 @@ import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
 import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * Authentication logic. Keycloak owns the credentials and the sessions: this class only translates the
@@ -40,7 +39,9 @@ public class AuthServiceImpl implements AuthService {
     private final LoginAttemptService attempts;
     private final UserMapper mapper;
 
-    /** Creates a USER account (profile, wallet at 0 XOF, Keycloak credentials) then logs it in. */
+    /**
+     * Creates a USER account (profile, wallet at 0 XOF, Keycloak credentials) then logs it in.
+     */
     @Override
     public AuthResponse register(RegisterRequest request) {
         UserEntity user = provisioner.provision(request.lastName(), request.firstName(), request.phoneNumber(),

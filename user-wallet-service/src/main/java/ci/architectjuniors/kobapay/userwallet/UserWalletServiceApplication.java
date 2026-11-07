@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class UserWalletServiceApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(UserWalletServiceApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(UserWalletServiceApplication.class, args);
+    }
 
 }

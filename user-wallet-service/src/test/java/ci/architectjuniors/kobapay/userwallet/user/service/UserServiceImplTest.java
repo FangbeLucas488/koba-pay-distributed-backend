@@ -1,32 +1,30 @@
 package ci.architectjuniors.kobapay.userwallet.user.service;
 
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
 import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
-import ci.architectjuniors.kobapay.common.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserUpdateRequest;
-import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import ci.architectjuniors.kobapay.userwallet.model.entity.WalletEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;
+import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakAdminClient;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
 import ci.architectjuniors.kobapay.userwallet.service.user.UserServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakAdminClient;
-import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -69,7 +67,7 @@ import static org.mockito.Mockito.*;
  * <h3>Request bodies</h3>
  * The request records are only built in the {@code buildXxxRequest} helpers
  * below, so if a DTO changes, only those helpers need to be updated.
- *
+ * <p>
  * Run only this class:
  * {@code ./mvnw test -Dtest=UserServiceImplTest}
  */

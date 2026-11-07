@@ -1,5 +1,6 @@
 package ci.architectjuniors.kobapay.transmngt.configuration;
 
+import ci.architectjuniors.kobapay.transmngt.configuration.properties.KeycloakClientProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,8 +14,6 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 
-import ci.architectjuniors.kobapay.transmngt.configuration.properties.KeycloakClientProperties;
-
 /**
  * OAuth2 client setup (client credentials grant): this service is itself the "user" of
  * user-wallet-service, so there is no login redirect, only a machine-to-machine token request.
@@ -26,7 +25,9 @@ import ci.architectjuniors.kobapay.transmngt.configuration.properties.KeycloakCl
 @EnableConfigurationProperties(KeycloakClientProperties.class)
 public class OAuth2ClientConfig {
 
-    /** Id of the registration used to call user-wallet-service. */
+    /**
+     * Id of the registration used to call user-wallet-service.
+     */
     public static final String WALLET_REGISTRATION_ID = "user-wallet-service";
 
     // Client scopes of the realm, granted by Keycloak only to this service account (see keycloak/kobapay-realm.json).

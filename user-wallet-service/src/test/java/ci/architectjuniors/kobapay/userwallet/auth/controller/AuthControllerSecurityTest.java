@@ -1,11 +1,12 @@
 package ci.architectjuniors.kobapay.userwallet.auth.controller;
 
-import static ci.architectjuniors.kobapay.userwallet.support.TestTokens.user;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
+import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
+import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
+import ci.architectjuniors.kobapay.userwallet.controller.AuthController;
+import ci.architectjuniors.kobapay.userwallet.service.auth.AuthService;
+import ci.architectjuniors.kobapay.userwallet.service.user.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -16,17 +17,17 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
-import ci.architectjuniors.kobapay.common.security.Role;
-import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
-import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
-import ci.architectjuniors.kobapay.userwallet.controller.AuthController;
-import ci.architectjuniors.kobapay.userwallet.service.auth.AuthService;
-import ci.architectjuniors.kobapay.userwallet.service.user.UserService;
+import static ci.architectjuniors.kobapay.userwallet.support.TestTokens.user;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Register, login, refresh and logout are public (even with a stale token); /me needs a valid token. */
+/**
+ * Register, login, refresh and logout are public (even with a stale token); /me needs a valid token.
+ */
 @WebMvcTest(AuthController.class)
-@Import({ SecurityConfig.class, KeycloakJwtAuthenticationConverter.class, SecurityErrorHandler.class })
+@Import({SecurityConfig.class, KeycloakJwtAuthenticationConverter.class, SecurityErrorHandler.class})
 class AuthControllerSecurityTest {
 
     private static final String REFRESH_BODY = "{\"refreshToken\": \"some-refresh-token\"}";
@@ -45,7 +46,7 @@ class AuthControllerSecurityTest {
         when(jwtDecoder.decode("expired")).thenThrow(new BadJwtException("expired"));
 
         mvc.perform(post("/api/v1/auth/refresh").header("Authorization", "Bearer expired")
-                .contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
+                        .contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
                 .andExpect(status().isOk());
     }
 

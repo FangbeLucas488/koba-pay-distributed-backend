@@ -1,14 +1,13 @@
 package ci.architectjuniors.kobapay.userwallet.wallet.controller;
 
-import static ci.architectjuniors.kobapay.userwallet.support.TestTokens.service;
-import static ci.architectjuniors.kobapay.userwallet.support.TestTokens.user;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import java.util.UUID;
-
+import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
+import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
+import ci.architectjuniors.kobapay.userwallet.configuration.security.WalletSecurity;
+import ci.architectjuniors.kobapay.userwallet.controller.WalletController;
+import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
+import ci.architectjuniors.kobapay.userwallet.service.wallet.WalletService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -18,22 +17,22 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
-import ci.architectjuniors.kobapay.common.security.Role;
-import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
-import ci.architectjuniors.kobapay.userwallet.configuration.SecurityConfig;
-import ci.architectjuniors.kobapay.userwallet.configuration.security.WalletSecurity;
-import ci.architectjuniors.kobapay.userwallet.controller.WalletController;
-import ci.architectjuniors.kobapay.userwallet.repository.WalletRepository;
-import ci.architectjuniors.kobapay.userwallet.service.wallet.WalletService;
+import java.util.UUID;
+
+import static ci.architectjuniors.kobapay.userwallet.support.TestTokens.service;
+import static ci.architectjuniors.kobapay.userwallet.support.TestTokens.user;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Who may read a wallet (role / ownership) and who may move a balance (service scope only).
  * Signature, issuer and audience are checked by Spring's JwtDecoder (mocked here).
  */
 @WebMvcTest(WalletController.class)
-@Import({ SecurityConfig.class, KeycloakJwtAuthenticationConverter.class, SecurityErrorHandler.class,
-        WalletSecurity.class })
+@Import({SecurityConfig.class, KeycloakJwtAuthenticationConverter.class, SecurityErrorHandler.class,
+        WalletSecurity.class})
 class WalletControllerSecurityTest {
 
     private static final String MOVEMENT = "{\"amount\": 1000, \"reference\": \"" + UUID.randomUUID() + "\"}";
@@ -99,7 +98,7 @@ class WalletControllerSecurityTest {
     @Test
     void user_evenAdminWithUserScopes_cannotCreditDirectly_returns403() throws Exception {
         mvc.perform(post("/api/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
-                .with(user(1L, Role.ADMIN, "wallet:deposit", "wallet:withdraw", "transfer:send")))
+                        .with(user(1L, Role.ADMIN, "wallet:deposit", "wallet:withdraw", "transfer:send")))
                 .andExpect(status().isForbidden());
     }
 }

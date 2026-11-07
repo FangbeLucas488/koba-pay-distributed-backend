@@ -12,18 +12,15 @@ public interface AuthService {
      * Creates the account (USER role) and its wallet (0 XOF), registers its
      * credentials in Keycloak, then logs the user in (accessToken + refreshToken).
      *
-     * @throws ci.architectjuniors.kobapay.common.exception.DuplicateResourceException
-     *         phone number or email already in use
+     * @throws ci.architectjuniors.kobapay.common.exception.DuplicateResourceException phone number or email already in use
      */
     AuthResponse register(RegisterRequest request);
 
     /**
      * Authenticates by phone number or email through Keycloak (accessToken + refreshToken).
      *
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException
-     *         invalid credentials (message deliberately generic)
-     * @throws ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException
-     *         account temporarily locked
+     * @throws ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException invalid credentials (message deliberately generic)
+     * @throws ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException        account temporarily locked
      */
     AuthResponse login(LoginRequest request);
 
@@ -32,8 +29,7 @@ public interface AuthService {
      * refresh token (rotation: the old one becomes unusable). Saves the user from
      * logging in again when their accessToken expires.
      *
-     * @throws ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException
-     *         unknown, expired or already used token, or deleted user
+     * @throws ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException unknown, expired or already used token, or deleted user
      */
     AuthResponse refresh(RefreshRequest request);
 
@@ -42,4 +38,4 @@ public interface AuthService {
      * No error if the token is unknown: calling logout twice is harmless.
      */
     void logout(String refreshToken);
-}
+}

@@ -1,20 +1,5 @@
 package ci.architectjuniors.kobapay.userwallet.auth.service;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.Optional;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mapstruct.factory.Mappers;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
 import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
 import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
@@ -29,6 +14,18 @@ import ci.architectjuniors.kobapay.userwallet.service.auth.LoginAttemptService;
 import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakTokenClient;
 import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakTokens;
 import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceImplTest {
