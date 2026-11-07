@@ -1,7 +1,4 @@
-
 package ci.architectjuniors.kobapay.transmngt.model.dto;
-
-import java.math.BigDecimal;
 
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -9,6 +6,8 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import java.math.BigDecimal;
 
 @Schema(description = "Create a transaction (deposit or withdrawal) on a wallet")
 public record TransactionCreateRequest(

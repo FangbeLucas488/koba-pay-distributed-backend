@@ -1,32 +1,31 @@
 package ci.architectjuniors.kobapay.userwallet.service.user;
 
-import java.math.BigDecimal;
-import java.util.Locale;
-
-
-import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
+import ci.architectjuniors.kobapay.common.dto.PageResponse;
 import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
 import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
-import ci.architectjuniors.kobapay.common.dto.PageResponse;
+import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserRequest;
 import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.user.UserUpdateRequest;
-import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.model.entity.UserEntity;
 import ci.architectjuniors.kobapay.userwallet.model.entity.WalletEntity;
 import ci.architectjuniors.kobapay.userwallet.model.mapper.UserMapper;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;
+import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakAdminClient;
+import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.Locale;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import ci.architectjuniors.kobapay.userwallet.service.keycloak.KeycloakAdminClient;
-
-/** Implements user management and profile update rules. */
+/**
+ * Implements user management and profile update rules.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -41,7 +40,9 @@ public class UserServiceImpl implements UserService {
     private final UserProvisioner provisioner;
     private final KeycloakAdminClient keycloak;
 
-    /** Creates the profile, the wallet and the Keycloak account (credentials + role). */
+    /**
+     * Creates the profile, the wallet and the Keycloak account (credentials + role).
+     */
     @Override
     public UserResponse create(UserRequest request) {
         return mapper.toResponse(provisioner.provision(request.lastName(), request.firstName(),

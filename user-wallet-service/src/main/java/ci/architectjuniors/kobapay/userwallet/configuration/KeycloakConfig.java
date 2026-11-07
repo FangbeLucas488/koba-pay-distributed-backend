@@ -1,16 +1,17 @@
 package ci.architectjuniors.kobapay.userwallet.configuration;
 
-import java.net.http.HttpClient;
-
+import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
+import java.net.http.HttpClient;
 
-/** HTTP client used to call Keycloak (token endpoint and Admin REST API). */
+/**
+ * HTTP client used to call Keycloak (token endpoint and Admin REST API).
+ */
 @Configuration
 @EnableConfigurationProperties(KeycloakProperties.class)
 public class KeycloakConfig {

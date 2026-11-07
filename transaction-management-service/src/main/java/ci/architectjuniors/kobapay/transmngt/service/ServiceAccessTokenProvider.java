@@ -1,13 +1,12 @@
 package ci.architectjuniors.kobapay.transmngt.service;
 
+import ci.architectjuniors.kobapay.transmngt.configuration.OAuth2ClientConfig;
+import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
 import org.springframework.stereotype.Component;
-
-import ci.architectjuniors.kobapay.transmngt.configuration.OAuth2ClientConfig;
-import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
 
 /**
  * Supplies the OAuth2 access token that authenticates this service to user-wallet-service on the
@@ -20,7 +19,9 @@ import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableExce
 @Component
 public class ServiceAccessTokenProvider {
 
-    /** Name under which the token is cached: the identity of this service, not an end user. */
+    /**
+     * Name under which the token is cached: the identity of this service, not an end user.
+     */
     private static final String PRINCIPAL = "transaction-management-service";
     private static final String INVALID_CLIENT = "invalid_client";
 
@@ -30,7 +31,9 @@ public class ServiceAccessTokenProvider {
         this.authorizedClientManager = authorizedClientManager;
     }
 
-    /** @return the raw JWT to send as {@code Authorization: Bearer ...} */
+    /**
+     * @return the raw JWT to send as {@code Authorization: Bearer ...}
+     */
     public String bearerToken() {
         OAuth2AuthorizeRequest request = OAuth2AuthorizeRequest
                 .withClientRegistrationId(OAuth2ClientConfig.WALLET_REGISTRATION_ID)

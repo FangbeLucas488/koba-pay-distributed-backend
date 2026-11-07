@@ -15,7 +15,9 @@ public class UserWalletUnavailableException extends RuntimeException {
     private static final String DEFAULT_MESSAGE = "Le service des portefeuilles est momentanément indisponible, "
             + "veuillez réessayer dans quelques instants";
 
-    /** Returns false for configuration errors such as a rejected key, which should not be retried. */
+    /**
+     * Returns false for configuration errors such as a rejected key, which should not be retried.
+     */
     private final boolean retryable;
 
     public UserWalletUnavailableException(Throwable cause) {

@@ -1,7 +1,9 @@
 package ci.architectjuniors.kobapay.userwallet.service.keycloak;
 
-import java.util.Map;
-
+import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
+import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
+import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
+import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -11,10 +13,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
-import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
-import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
-import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
+import java.util.Map;
 
 /**
  * Login, refresh and logout, delegated to the token endpoint of Keycloak (login client).
@@ -57,7 +56,9 @@ public class KeycloakTokenClient {
         }
     }
 
-    /** @throws InvalidRefreshTokenException unknown, expired, revoked or already used refresh token */
+    /**
+     * @throws InvalidRefreshTokenException unknown, expired, revoked or already used refresh token
+     */
     public KeycloakTokens refresh(String refreshToken) {
         MultiValueMap<String, String> form = clientForm();
         form.add("grant_type", "refresh_token");
@@ -74,7 +75,9 @@ public class KeycloakTokenClient {
         }
     }
 
-    /** Ends the Keycloak session of this refresh token. Silent if it is already invalid (idempotent). */
+    /**
+     * Ends the Keycloak session of this refresh token. Silent if it is already invalid (idempotent).
+     */
     public void logout(String refreshToken) {
         MultiValueMap<String, String> form = clientForm();
         form.add("refresh_token", refreshToken);
@@ -93,7 +96,9 @@ public class KeycloakTokenClient {
         }
     }
 
-    /** Client credentials go in the body (client_secret_post): no escaping problem with special characters. */
+    /**
+     * Client credentials go in the body (client_secret_post): no escaping problem with special characters.
+     */
     private MultiValueMap<String, String> clientForm() {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("client_id", properties.loginClientId());

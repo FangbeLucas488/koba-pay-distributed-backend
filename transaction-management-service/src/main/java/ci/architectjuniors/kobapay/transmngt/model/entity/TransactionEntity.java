@@ -1,24 +1,14 @@
 package ci.architectjuniors.kobapay.transmngt.model.entity;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.UUID;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 
 /**
  * Each row represents one movement on one wallet. A transfer creates two rows (a sender withdrawal
@@ -36,7 +26,7 @@ import lombok.Setter;
         @Index(name = "idx_transactions_transfer_reference", columnList = "transfer_reference")
 }, uniqueConstraints = {
         // Database guard: a transfer can have only one reversal leg per transaction type.
-        @UniqueConstraint(name = "uk_transactions_reversal_leg", columnNames = { "reversal_of_transfer_reference", "type" })
+        @UniqueConstraint(name = "uk_transactions_reversal_leg", columnNames = {"reversal_of_transfer_reference", "type"})
 })
 @Getter
 @Setter
@@ -81,18 +71,24 @@ public class TransactionEntity {
     @Column(nullable = false, precision = 19, scale = 0)
     private BigDecimal amount;
 
-    /** Remains empty while PENDING because the balance is known only after user-wallet-service responds. */
+    /**
+     * Remains empty while PENDING because the balance is known only after user-wallet-service responds.
+     */
     @Column(name = "balance_after", precision = 19, scale = 0)
     private BigDecimal balanceAfter;
 
     @Column(length = 255)
     private String description;
 
-    /** Set on both transfer legs after reversal; null otherwise. */
+    /**
+     * Set on both transfer legs after reversal; null otherwise.
+     */
     @Column(name = "reversed_at")
     private Instant reversedAt;
 
-    /** Set only on reversal legs; identifies the transfer being reversed. */
+    /**
+     * Set only on reversal legs; identifies the transfer being reversed.
+     */
     @Column(name = "reversal_of_transfer_reference")
     private UUID reversalOfTransferReference;
 
@@ -113,7 +109,9 @@ public class TransactionEntity {
     @Column(name = "counterparty_phone_number", length = 14)
     private String counterpartyPhoneNumber;
 
-    /** Shared by both legs of a transfer; null for a standalone deposit or withdrawal. */
+    /**
+     * Shared by both legs of a transfer; null for a standalone deposit or withdrawal.
+     */
     @Column(name = "transfer_reference")
     private UUID transferReference;
 

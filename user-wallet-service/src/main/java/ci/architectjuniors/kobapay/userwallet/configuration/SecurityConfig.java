@@ -1,5 +1,8 @@
 package ci.architectjuniors.kobapay.userwallet.configuration;
 
+import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
+import ci.architectjuniors.kobapay.common.security.SecurityDefaults;
+import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -10,10 +13,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-
-import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
-import ci.architectjuniors.kobapay.common.security.SecurityDefaults;
-import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
 
 /**
  * user-wallet-service is a resource server of Keycloak: it issues no token and holds no key, it only
@@ -28,9 +27,11 @@ import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Routes that must work without (or despite) an access token. */
+    /**
+     * Routes that must work without (or despite) an access token.
+     */
     static final String[] PUBLIC_AUTH_PATHS = {
-            "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout" };
+            "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout"};
 
     @Bean
     @Order(1)
@@ -47,7 +48,7 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain filterChain(HttpSecurity http, KeycloakJwtAuthenticationConverter converter,
-            SecurityErrorHandler errors) throws Exception {
+                                    SecurityErrorHandler errors) throws Exception {
         SecurityDefaults.baseline(http, converter, errors)
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(SecurityDefaults.TECHNICAL_PATHS).permitAll()

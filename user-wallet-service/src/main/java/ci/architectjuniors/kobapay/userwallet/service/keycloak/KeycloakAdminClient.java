@@ -1,12 +1,9 @@
 package ci.architectjuniors.kobapay.userwallet.service.keycloak;
 
-import java.net.URI;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
+import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
+import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -21,10 +18,12 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
-import ci.architectjuniors.kobapay.common.security.Role;
-import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
-import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
+import java.net.URI;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * User administration in Keycloak (Admin REST API), authenticated as the service account of the admin
@@ -90,7 +89,9 @@ public class KeycloakAdminClient {
         return keycloakId;
     }
 
-    /** Updates the login data (phone number, email). The password is never changed here. */
+    /**
+     * Updates the login data (phone number, email). The password is never changed here.
+     */
     public void updateUser(String keycloakId, Long userId, String phoneNumber, String email) {
         Map<String, Object> body = profileBody(userId, phoneNumber, email);
         body.put("username", phoneNumber);
@@ -108,7 +109,9 @@ public class KeycloakAdminClient {
         }
     }
 
-    /** Gives the account exactly one application role (USER or ADMIN), replacing the previous one. */
+    /**
+     * Gives the account exactly one application role (USER or ADMIN), replacing the previous one.
+     */
     public void replaceRole(String keycloakId, Role newRole) {
         try {
             List<Map<String, Object>> current = rest.get()
@@ -139,7 +142,9 @@ public class KeycloakAdminClient {
         }
     }
 
-    /** @return nothing: deleting an account that no longer exists is not an error. */
+    /**
+     * @return nothing: deleting an account that no longer exists is not an error.
+     */
     public void deleteUser(String keycloakId) {
         try {
             rest.delete().uri(properties.adminPath() + "/users/{id}", keycloakId)
@@ -153,7 +158,9 @@ public class KeycloakAdminClient {
         }
     }
 
-    /** Compensation helper: never throws, the original failure matters more. */
+    /**
+     * Compensation helper: never throws, the original failure matters more.
+     */
     public void deleteQuietly(String keycloakId) {
         try {
             deleteUser(keycloakId);
@@ -182,7 +189,9 @@ public class KeycloakAdminClient {
         }
     }
 
-    /** Only what authentication needs: names and other profile data stay in the KobaPay database. */
+    /**
+     * Only what authentication needs: names and other profile data stay in the KobaPay database.
+     */
     private static Map<String, Object> profileBody(Long userId, String phoneNumber, String email) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("email", email);
@@ -214,7 +223,9 @@ public class KeycloakAdminClient {
         return "Bearer " + adminToken();
     }
 
-    /** Service-account token (client credentials), cached until shortly before it expires. */
+    /**
+     * Service-account token (client credentials), cached until shortly before it expires.
+     */
     private synchronized String adminToken() {
         if (cachedToken != null && Instant.now().isBefore(cachedTokenExpiry.minusSeconds(30))) {
             return cachedToken;

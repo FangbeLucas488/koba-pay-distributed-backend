@@ -17,7 +17,9 @@ public interface WalletRepository extends JpaRepository<WalletEntity, Long> {
     Optional<WalletEntity> findByUserId(Long userId);
 
     boolean existsByIdAndUserId(Long id, Long userId);
+
     Optional<WalletEntity> findByUserPhoneNumber(String phoneNumber);
+
     /**
      * Locks the wallets of the given users for update, ordered by wallet id.
      * Always locking in the same order prevents deadlocks between concurrent
@@ -28,8 +30,10 @@ public interface WalletRepository extends JpaRepository<WalletEntity, Long> {
     @Query("SELECT w FROM WalletEntity w WHERE w.user.id IN :userIds ORDER BY w.id")
     List<WalletEntity> findAllByUserIdInForUpdate(@Param("userIds") Collection<Long> userIds);
 
-    /** Locks the given wallets, ordered by id so concurrent operations never deadlock. */
+    /**
+     * Locks the given wallets, ordered by id so concurrent operations never deadlock.
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from WalletEntity w where w.id in :walletIds order by w.id")
     List<WalletEntity> findAllByIdInForUpdate(@Param("walletIds") Collection<Long> walletIds);
-}
+}

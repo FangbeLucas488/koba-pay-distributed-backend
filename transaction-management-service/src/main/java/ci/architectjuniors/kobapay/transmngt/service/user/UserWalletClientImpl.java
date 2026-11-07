@@ -3,6 +3,25 @@ package ci.architectjuniors.kobapay.transmngt.service.user;
 import ci.architectjuniors.kobapay.common.exception.BusinessRuleException;
 import ci.architectjuniors.kobapay.common.exception.InsufficientBalanceException;
 import ci.architectjuniors.kobapay.common.exception.ResourceNotFoundException;
+import ci.architectjuniors.kobapay.transmngt.configuration.UserWalletClientProperties;
+import ci.architectjuniors.kobapay.transmngt.exception.RemoteError;
+import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
+import ci.architectjuniors.kobapay.transmngt.model.dto.BalanceChangeRequest;
+import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
+import ci.architectjuniors.kobapay.transmngt.service.ServiceAccessTokenProvider;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.reactive.function.client.ClientResponse;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -10,25 +29,6 @@ import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 import java.util.function.Supplier;
-
-import ci.architectjuniors.kobapay.transmngt.service.ServiceAccessTokenProvider;
-import ci.architectjuniors.kobapay.transmngt.configuration.UserWalletClientProperties;
-import ci.architectjuniors.kobapay.transmngt.exception.*;
-import ci.architectjuniors.kobapay.transmngt.model.dto.BalanceChangeRequest;
-import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.ClientResponse;
-import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientRequestException;
-import reactor.core.publisher.Mono;
-import reactor.util.retry.Retry;
 
 /**
  * Calls user-wallet-service through Spring's {@link WebClient} (Reactor Netty).
@@ -57,7 +57,7 @@ public class UserWalletClientImpl implements UserWalletClient {
     private final ServiceAccessTokenProvider accessTokens;
 
     public UserWalletClientImpl(@Qualifier("userWalletWebClient") WebClient webClient,
-            UserWalletClientProperties properties, ServiceAccessTokenProvider accessTokens) {
+                                UserWalletClientProperties properties, ServiceAccessTokenProvider accessTokens) {
         this.webClient = webClient;
         this.properties = properties;
         this.accessTokens = accessTokens;
@@ -157,7 +157,7 @@ public class UserWalletClientImpl implements UserWalletClient {
     }
 
     private RuntimeException toException(HttpStatusCode status, String remoteMessage,
-            Supplier<RuntimeException> onNotFound) {
+                                         Supplier<RuntimeException> onNotFound) {
         int code = status.value();
         return switch (code) {
             case 404 -> onNotFound.get();

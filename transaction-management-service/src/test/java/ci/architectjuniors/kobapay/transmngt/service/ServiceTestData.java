@@ -1,15 +1,17 @@
 package ci.architectjuniors.kobapay.transmngt.service;
 
-import java.math.BigDecimal;
-import java.util.UUID;
-
 import ci.architectjuniors.kobapay.transmngt.model.dto.TransactionResponse;
 import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionEntity;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionStatus;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 
-/** Shared test data for Awa (wallet 1, user 10) and Moussa (wallet 2, user 20). */
+import java.math.BigDecimal;
+import java.util.UUID;
+
+/**
+ * Shared test data for Awa (wallet 1, user 10) and Moussa (wallet 2, user 20).
+ */
 final class ServiceTestData {
 
     static final BigDecimal AMOUNT = new BigDecimal("5000");
@@ -25,7 +27,9 @@ final class ServiceTestData {
         return new WalletView(2L, 20L, new BigDecimal("3000"), "Moussa", "Traoré", "+2250712345678");
     }
 
-    /** Creates a leg without a counterparty. */
+    /**
+     * Creates a leg without a counterparty.
+     */
     static TransactionEntity leg(Long id, WalletView owner, TransactionType type, TransactionStatus status) {
         TransactionEntity leg = new TransactionEntity();
         leg.setId(id);
@@ -39,9 +43,11 @@ final class ServiceTestData {
         return leg;
     }
 
-    /** Creates a transfer leg; {@code other} is the counterparty and {@code transferReference} links both legs. */
+    /**
+     * Creates a transfer leg; {@code other} is the counterparty and {@code transferReference} links both legs.
+     */
     static TransactionEntity transferLeg(Long id, WalletView owner, TransactionType type, TransactionStatus status,
-            WalletView other, UUID transferReference) {
+                                         WalletView other, UUID transferReference) {
         TransactionEntity leg = leg(id, owner, type, status);
         leg.setCounterpartyWalletId(other.id());
         leg.setCounterpartyUserId(other.userId());

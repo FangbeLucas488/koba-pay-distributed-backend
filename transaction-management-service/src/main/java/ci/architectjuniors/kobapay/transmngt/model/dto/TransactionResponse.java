@@ -1,12 +1,12 @@
 package ci.architectjuniors.kobapay.transmngt.model.dto;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.UUID;
-
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionStatus;
 import ci.architectjuniors.kobapay.transmngt.model.entity.TransactionType;
 import io.swagger.v3.oas.annotations.media.Schema;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 
 @Schema(description = "Transaction on a wallet")
 public record TransactionResponse(
@@ -26,7 +26,9 @@ public record TransactionResponse(
         UUID reversalOfTransferReference,
         @Schema(description = "Full name of the wallet owner", example = "Kouassi Awa") String ownerName) {
 
-    /** Compatibility constructor (13 arguments): keeps existing callers and tests compiling. */
+    /**
+     * Compatibility constructor (13 arguments): keeps existing callers and tests compiling.
+     */
     public TransactionResponse(Long id, UUID reference, Long walletId, TransactionType type,
                                TransactionStatus status, BigDecimal amount, BigDecimal balanceAfter,
                                String description, Instant createdAt, UUID transferReference,
