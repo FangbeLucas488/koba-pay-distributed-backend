@@ -4,6 +4,8 @@ import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
 import ci.architectjuniors.kobapay.common.security.Role;
 import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
 import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -31,9 +33,10 @@ import java.util.Map;
  * in KobaPay.
  */
 @Component
+@Slf4j
+@RequiredArgsConstructor
 public class KeycloakAdminClient {
 
-    private static final Logger LOG = LoggerFactory.getLogger(KeycloakAdminClient.class);
     private static final ParameterizedTypeReference<Map<String, Object>> MAP = new ParameterizedTypeReference<>() {
     };
     private static final ParameterizedTypeReference<List<Map<String, Object>>> LIST_OF_MAPS =
@@ -47,10 +50,6 @@ public class KeycloakAdminClient {
     private String cachedToken;
     private Instant cachedTokenExpiry = Instant.EPOCH;
 
-    public KeycloakAdminClient(RestClient keycloakRestClient, KeycloakProperties properties) {
-        this.rest = keycloakRestClient;
-        this.properties = properties;
-    }
 
     /**
      * Creates the account (enabled, permanent password, role) and returns its Keycloak id. If the role can
@@ -152,7 +151,7 @@ public class KeycloakAdminClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (HttpClientErrorException.NotFound e) {
-            LOG.debug("Keycloak user {} was already deleted", keycloakId);
+            log.debug("Keycloak user {} was already deleted", keycloakId);
         } catch (RestClientException e) {
             throw new KeycloakException("Could not delete the user in Keycloak", e);
         }
@@ -165,7 +164,7 @@ public class KeycloakAdminClient {
         try {
             deleteUser(keycloakId);
         } catch (RuntimeException e) {
-            LOG.warn("Could not clean up Keycloak user {}; remove it manually", keycloakId, e);
+            log.warn("Could not clean up Keycloak user {}; remove it manually", keycloakId, e);
         }
     }
 

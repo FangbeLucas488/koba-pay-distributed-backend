@@ -9,6 +9,7 @@ import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableExce
 import ci.architectjuniors.kobapay.transmngt.model.dto.BalanceChangeRequest;
 import ci.architectjuniors.kobapay.transmngt.model.dto.WalletView;
 import ci.architectjuniors.kobapay.transmngt.service.ServiceAccessTokenProvider;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
@@ -46,6 +47,7 @@ import java.util.function.Supplier;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class UserWalletClientImpl implements UserWalletClient {
 
     private static final String WALLET_RESOURCE = "Portefeuille";
@@ -56,12 +58,6 @@ public class UserWalletClientImpl implements UserWalletClient {
     private final UserWalletClientProperties properties;
     private final ServiceAccessTokenProvider accessTokens;
 
-    public UserWalletClientImpl(@Qualifier("userWalletWebClient") WebClient webClient,
-                                UserWalletClientProperties properties, ServiceAccessTokenProvider accessTokens) {
-        this.webClient = webClient;
-        this.properties = properties;
-        this.accessTokens = accessTokens;
-    }
 
     @Override
     public WalletView getWallet(Long walletId) {

@@ -2,6 +2,7 @@ package ci.architectjuniors.kobapay.transmngt.service;
 
 import ci.architectjuniors.kobapay.transmngt.configuration.OAuth2ClientConfig;
 import ci.architectjuniors.kobapay.transmngt.exception.UserWalletUnavailableException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
  * run on a reactive thread.
  */
 @Component
+@RequiredArgsConstructor
 public class ServiceAccessTokenProvider {
 
     /**
@@ -26,10 +28,6 @@ public class ServiceAccessTokenProvider {
     private static final String INVALID_CLIENT = "invalid_client";
 
     private final OAuth2AuthorizedClientManager authorizedClientManager;
-
-    public ServiceAccessTokenProvider(OAuth2AuthorizedClientManager authorizedClientManager) {
-        this.authorizedClientManager = authorizedClientManager;
-    }
 
     /**
      * @return the raw JWT to send as {@code Authorization: Bearer ...}

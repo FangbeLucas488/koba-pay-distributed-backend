@@ -4,6 +4,7 @@ import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakP
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidRefreshTokenException;
 import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ import java.util.Map;
  * ends the session on logout: nothing of that is re-implemented here.
  */
 @Component
+@RequiredArgsConstructor
 public class KeycloakTokenClient {
 
     private static final ParameterizedTypeReference<Map<String, Object>> MAP = new ParameterizedTypeReference<>() {
@@ -29,11 +31,6 @@ public class KeycloakTokenClient {
 
     private final RestClient rest;
     private final KeycloakProperties properties;
-
-    public KeycloakTokenClient(RestClient keycloakRestClient, KeycloakProperties properties) {
-        this.rest = keycloakRestClient;
-        this.properties = properties;
-    }
 
     /**
      * @param username the phone number (normalized) or the email of the account
