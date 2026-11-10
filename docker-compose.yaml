@@ -38,7 +38,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
-      start_period: 60s
+      start_period: 120s
 
   # ---------------------------------------------------------------- user-wallet-service
   user-wallet-db:
@@ -134,6 +134,33 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
     ports:
       - "8081:8081"
+
+  # ---------------------------------------------------------------- kobapay-gateway
+  # Single entry point: routes /api/v1/... to the right service, rejects invalid tokens, handles CORS.
+  # In production only this port should be published; the service ports below are kept for local development.
+  kobapay-gateway:
+    build: ./kobapay-gateway
+    container_name: kobapay-gateway
+    restart: unless-stopped
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      user-wallet-service:
+        condition: service_started
+      transaction-management-service:
+        condition: service_started
+    environment:
+      # Modest memory: the gateway is light, keep room for the rest of the stack
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+      KEYCLOAK_PUBLIC_URL: ${KEYCLOAK_PUBLIC_URL}
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-kobapay}
+      # Inside Docker, services are reached by their service name
+      USER_WALLET_URI: http://user-wallet-service:8080
+      TRANSACTION_URI: http://transaction-management-service:8081
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
 
   # ---------------------------------------------------------------- admin
   adminer:

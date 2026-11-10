@@ -1,0 +1,1626 @@
+{
+  "name": "KobaPay",
+  "version": "1",
+  "uid": "nSW5K6EAwbfQb1liAA5Li",
+  "items": [
+    {
+      "uid": "0Val0jmFHWHThSdmPyqoH",
+      "type": "folder",
+      "name": "Auth",
+      "seq": 1,
+      "items": [
+        {
+          "uid": "LtYxK1TN7BuKYakk6vgBb",
+          "type": "http-request",
+          "name": "Register",
+          "seq": 1,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/auth/register",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "none"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"lastName\": \"Koffi\",\n  \"firstName\": \"Awa\",\n  \"phoneNumber\": \"0701020304\",\n  \"email\": \"awa@kobapay.ci\",\n  \"password\": \"Secret123\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [
+              {
+                "uid": "2BO5REwmC1790ORl2wgKy",
+                "name": "res.status",
+                "value": "eq 201",
+                "enabled": true
+              }
+            ],
+            "tests": "",
+            "docs": "Creates a USER account and logs it in. The tokens are stored automatically by the collection script."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "0xOcDexty52yIiCj70n1a",
+          "type": "http-request",
+          "name": "Login (admin)",
+          "seq": 2,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/auth/login",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "none"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"identifier\": \"{{adminIdentifier}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [
+              {
+                "uid": "XCFalG2fGyEDPrTXNiLwG",
+                "name": "res.status",
+                "value": "eq 200",
+                "enabled": true
+              }
+            ],
+            "tests": "",
+            "docs": "Phone number or email. Stores accessToken / refreshToken / userId / walletId automatically."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "NKqSXBm9pTu7n1ZoIHMyZ",
+          "type": "http-request",
+          "name": "Login (user)",
+          "seq": 3,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/auth/login",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "none"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"identifier\": \"{{userIdentifier}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [
+              {
+                "uid": "FCOtvFRNSim0CgkEsYjuN",
+                "name": "res.status",
+                "value": "eq 200",
+                "enabled": true
+              }
+            ],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "YXN8mpxjn4OYBa1q7kUg7",
+          "type": "http-request",
+          "name": "Refresh token",
+          "seq": 4,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/auth/refresh",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "none"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [
+              {
+                "uid": "Yxjn3dxddZi1Ayy8GMvS3",
+                "name": "res.status",
+                "value": "eq 200",
+                "enabled": true
+              }
+            ],
+            "tests": "",
+            "docs": "Public route. The old refreshToken becomes unusable; the new one is stored automatically."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "3TojsbitaBoPllcYCkJGz",
+          "type": "http-request",
+          "name": "Logout",
+          "seq": 5,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/auth/logout",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "none"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [
+              {
+                "uid": "HmSFviE8EcFPcQ6jRirXP",
+                "name": "res.status",
+                "value": "eq 204",
+                "enabled": true
+              }
+            ],
+            "tests": "",
+            "docs": "Ends the Keycloak session and clears the stored tokens."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "3VX3RTsBi5MbNT3zSKJoG",
+          "type": "http-request",
+          "name": "Me (profile)",
+          "seq": 6,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/auth/me",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        }
+      ],
+      "root": {
+        "request": {
+          "auth": {
+            "mode": "inherit"
+          }
+        },
+        "meta": {
+          "name": "Auth",
+          "seq": 1
+        }
+      }
+    },
+    {
+      "uid": "0K3qjq8f8vrSriaSn6sYE",
+      "type": "folder",
+      "name": "Users",
+      "seq": 2,
+      "items": [
+        {
+          "uid": "M63ThLSZsxjhuwfH6W3G1",
+          "type": "http-request",
+          "name": "Create user (admin)",
+          "seq": 1,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/users",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"lastName\": \"Traore\",\n  \"firstName\": \"Ibrahim\",\n  \"phoneNumber\": \"0505050505\",\n  \"email\": \"ibrahim@kobapay.ci\",\n  \"password\": \"Secret123\",\n  \"role\": \"USER\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "HHaWaUiGlsyOPQp0QB1Y2",
+          "type": "http-request",
+          "name": "List users (admin)",
+          "seq": 2,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/users?search=&role=&page=0&size=20",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "uid": "Z1q68LXThv9zfrGxgFUUP",
+                "name": "search",
+                "value": "",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "dqKyBOsstBUWrxBmOsChc",
+                "name": "role",
+                "value": "",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "9VxcthaDIOd3SP3cWIBnc",
+                "name": "page",
+                "value": "0",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "SimoG641zzcDYEBF0o5AU",
+                "name": "size",
+                "value": "20",
+                "type": "query",
+                "enabled": true
+              }
+            ],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only. Disable the params you do not need (search, role = USER or ADMIN)."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "jQ9HW2XWoSh5H3OAvJIiT",
+          "type": "http-request",
+          "name": "Get my user",
+          "seq": 3,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/users/{{userId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "XRrNDmSUFzhMayvbl2dCl",
+          "type": "http-request",
+          "name": "Get user by id (admin)",
+          "seq": 4,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/users/{{targetUserId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "e4Pu7hqmDIgiNayYvnk8G",
+          "type": "http-request",
+          "name": "Update user (admin)",
+          "seq": 5,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/users/{{targetUserId}}",
+            "method": "PUT",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"lastName\": \"Traore\",\n  \"firstName\": \"Ibrahim\",\n  \"phoneNumber\": \"0505050505\",\n  \"email\": \"ibrahim@kobapay.ci\",\n  \"role\": \"USER\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only. Replaces the whole profile and syncs email, phone and role to Keycloak."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "sP7Q397uITndcCCvlr3Wm",
+          "type": "http-request",
+          "name": "Delete user (admin)",
+          "seq": 6,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/users/{{targetUserId}}",
+            "method": "DELETE",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only. Refused if the balance is not zero."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        }
+      ],
+      "root": {
+        "request": {
+          "auth": {
+            "mode": "inherit"
+          }
+        },
+        "meta": {
+          "name": "Users",
+          "seq": 2
+        }
+      }
+    },
+    {
+      "uid": "Uk3u91Vnuoz5WAUsrzxRn",
+      "type": "folder",
+      "name": "Wallets",
+      "seq": 3,
+      "items": [
+        {
+          "uid": "3CecZpl1wGK3MRY6QavbC",
+          "type": "http-request",
+          "name": "List wallets (admin)",
+          "seq": 1,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets?page=0&size=20",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "uid": "1VYanDDTf1SZu3r9wO8gA",
+                "name": "page",
+                "value": "0",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "2sQgcYzOqdx6ueXa2ahtc",
+                "name": "size",
+                "value": "20",
+                "type": "query",
+                "enabled": true
+              }
+            ],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "I6ZOu3m4AuXYhAr20Cs8x",
+          "type": "http-request",
+          "name": "Get my wallet",
+          "seq": 2,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "7FoxcClGmwSo07I7NbWvt",
+          "type": "http-request",
+          "name": "Get wallet by id (admin)",
+          "seq": 3,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/{{targetWalletId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "ncbqVo8AKXPe6AmfSxoMC",
+          "type": "http-request",
+          "name": "Wallet of a user",
+          "seq": 4,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/users/{{userId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "wU0F0kfoGKHlLOwcixjom",
+          "type": "http-request",
+          "name": "Balance",
+          "seq": 5,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}/balance",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "m8m019JqfDkYyZxCMwXeu",
+          "type": "http-request",
+          "name": "Wallet by phone number",
+          "seq": 6,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/phone?phoneNumber=0701020304",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "uid": "pJiHZKHu4QTRX92BQzg5g",
+                "name": "phoneNumber",
+                "value": "0701020304",
+                "type": "query",
+                "enabled": true
+              }
+            ],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "Cob04QhWRxDMnZCjmueho",
+          "type": "http-request",
+          "name": "Credit (service only)",
+          "seq": 7,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}/credit",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"amount\": 1000,\n  \"reference\": \"{{$guid}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "Service-to-service route: the gateway always answers 403. Only reachable directly on user-wallet-service (port 8080), and only with the service token (scope wallet:credit); a user token gets 403 there too."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "auOn1XxraOH1NDk3xHJrc",
+          "type": "http-request",
+          "name": "Debit (service only)",
+          "seq": 8,
+          "request": {
+            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}/debit",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"amount\": 1000,\n  \"reference\": \"{{$guid}}\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "Service-to-service route: the gateway always answers 403. Only reachable directly on user-wallet-service (port 8080), and only with the service token (scope wallet:debit); a user token gets 403 there too."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        }
+      ],
+      "root": {
+        "request": {
+          "auth": {
+            "mode": "inherit"
+          }
+        },
+        "meta": {
+          "name": "Wallets",
+          "seq": 3
+        }
+      }
+    },
+    {
+      "uid": "9NX9frTJ1R2PlVC45BSBO",
+      "type": "folder",
+      "name": "Transactions",
+      "seq": 4,
+      "items": [
+        {
+          "uid": "sgHjrmivgiGRpCCsIayzz",
+          "type": "http-request",
+          "name": "Deposit (me)",
+          "seq": 1,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/me",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"type\": \"DEPOSIT\",\n  \"amount\": 10000,\n  \"description\": \"Orange Money deposit\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "Needs the scope wallet:deposit."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "GBlsRH01OQ57zIa44uBwx",
+          "type": "http-request",
+          "name": "Withdrawal (me)",
+          "seq": 2,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/me",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"type\": \"WITHDRAWAL\",\n  \"amount\": 2000,\n  \"description\": \"Cash withdrawal\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "Needs the scope wallet:withdraw."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "lm58wARevDaTHRpy3iSvP",
+          "type": "http-request",
+          "name": "My history",
+          "seq": 3,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/me?page=0&size=20",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "uid": "zUkpQY0AGDudCSt3042r1",
+                "name": "page",
+                "value": "0",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "2Oqju0I8umx7yMDK9yHln",
+                "name": "size",
+                "value": "20",
+                "type": "query",
+                "enabled": true
+              }
+            ],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "QFzjAAF8vD0Ut9IEbEwDy",
+          "type": "http-request",
+          "name": "Create transaction (admin)",
+          "seq": 4,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"walletId\": 1,\n  \"type\": \"DEPOSIT\",\n  \"amount\": 5000,\n  \"description\": \"Admin deposit\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "aGd6phABbNnYQTSJggXwe",
+          "type": "http-request",
+          "name": "List transactions (admin)",
+          "seq": 5,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions?search=&type=&page=0&size=20",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "uid": "b0EzMJFY7jWqz8Bn2uAGe",
+                "name": "search",
+                "value": "",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "YFRor8Z5cRkS8wwXphP2P",
+                "name": "type",
+                "value": "",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "c0vA5S2DwGkymzBq4Xndr",
+                "name": "page",
+                "value": "0",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "YDg1T7lMfPBob5fFHWDmF",
+                "name": "size",
+                "value": "20",
+                "type": "query",
+                "enabled": true
+              }
+            ],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only. type = DEPOSIT or WITHDRAWAL. Disable the params you do not need."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "e8tmng0OB1QjWYZGEeKVa",
+          "type": "http-request",
+          "name": "History of a wallet (admin)",
+          "seq": 6,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/wallet/{{targetWalletId}}?page=0&size=20",
+            "method": "GET",
+            "headers": [],
+            "params": [
+              {
+                "uid": "F2MIBe1GyyUDN05i0HGzJ",
+                "name": "page",
+                "value": "0",
+                "type": "query",
+                "enabled": true
+              },
+              {
+                "uid": "GYMuHhgNFi1YU2ZIymTru",
+                "name": "size",
+                "value": "20",
+                "type": "query",
+                "enabled": true
+              }
+            ],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "sWMmHVs9CgKmvkyySFk9V",
+          "type": "http-request",
+          "name": "Get by id",
+          "seq": 7,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/{{transactionId}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "GBm6SuCDF5IZXm3osWnU9",
+          "type": "http-request",
+          "name": "Get by reference",
+          "seq": 8,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/reference/{{transactionReference}}",
+            "method": "GET",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "B73GrwYH0mN7otUXxLhWE",
+          "type": "http-request",
+          "name": "Update description",
+          "seq": 9,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/{{transactionId}}",
+            "method": "PATCH",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"description\": \"New description\"\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": ""
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "2B9XM9Y5kfsJGTXXffuhc",
+          "type": "http-request",
+          "name": "Delete transaction (admin)",
+          "seq": 10,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transactions/{{transactionId}}",
+            "method": "DELETE",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN only."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        }
+      ],
+      "root": {
+        "request": {
+          "auth": {
+            "mode": "inherit"
+          }
+        },
+        "meta": {
+          "name": "Transactions",
+          "seq": 4
+        }
+      }
+    },
+    {
+      "uid": "zVUTYbuRuoBYZHA9DqihF",
+      "type": "folder",
+      "name": "Transfers",
+      "seq": 5,
+      "items": [
+        {
+          "uid": "vhnt5Ic8l9N0lsLRN1wLw",
+          "type": "http-request",
+          "name": "Send a transfer",
+          "seq": 1,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transfers",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"recipientPhoneNumber\": \"0701020304\",\n  \"amount\": 5000\n}",
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "Needs the scope transfer:send. The recipient must already have an account."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        },
+        {
+          "uid": "mhDsSMjJMtDXkk0dlMini",
+          "type": "http-request",
+          "name": "Reverse a transfer (admin)",
+          "seq": 2,
+          "request": {
+            "url": "{{transactionUrl}}/api/v1/transfers/{{transferReference}}/reversal",
+            "method": "POST",
+            "headers": [],
+            "params": [],
+            "auth": {
+              "mode": "inherit"
+            },
+            "body": {
+              "mode": "none",
+              "json": null,
+              "text": null,
+              "xml": null,
+              "sparql": null,
+              "formUrlEncoded": [],
+              "multipartForm": [],
+              "graphql": null,
+              "file": []
+            },
+            "script": {
+              "req": "",
+              "res": ""
+            },
+            "vars": {
+              "req": [],
+              "res": []
+            },
+            "assertions": [],
+            "tests": "",
+            "docs": "ADMIN with the scope transfer:reverse. transferReference = transferReference field of a transfer transaction."
+          },
+          "settings": {
+            "encodeUrl": true
+          }
+        }
+      ],
+      "root": {
+        "request": {
+          "auth": {
+            "mode": "inherit"
+          }
+        },
+        "meta": {
+          "name": "Transfers",
+          "seq": 5
+        }
+      }
+    }
+  ],
+  "environments": [],
+  "brunoConfig": {
+    "version": "1",
+    "name": "KobaPay",
+    "type": "collection",
+    "ignore": [
+      "node_modules",
+      ".git"
+    ]
+  },
+  "root": {
+    "request": {
+      "headers": [],
+      "auth": {
+        "mode": "bearer",
+        "bearer": {
+          "token": "{{accessToken}}"
+        }
+      },
+      "script": {
+        "req": "",
+        "res": "// Runs after EVERY request of the collection.\n// Stores the tokens returned by login / register / refresh, and clears them on logout.\nconst path = (req.getUrl() || \"\").split(\"?\")[0].replace(/\\/+$/, \"\");\nconst status = res.getStatus();\nconst ok = status >= 200 && status < 300;\n\nif (ok && /\\/api\\/v1\\/auth\\/(login|register|refresh)$/.test(path)) {\n  const body = res.getBody();\n  if (body && body.accessToken) {\n    bru.setVar(\"accessToken\", body.accessToken);\n    bru.setVar(\"refreshToken\", body.refreshToken);\n    // login and register also return the profile (refresh does not)\n    if (body.user) {\n      bru.setVar(\"userId\", body.user.id);\n      bru.setVar(\"walletId\", body.user.walletId);\n    }\n  }\n}\n\nif (ok && /\\/api\\/v1\\/auth\\/logout$/.test(path)) {\n  bru.setVar(\"accessToken\", \"\");\n  bru.setVar(\"refreshToken\", \"\");\n}\n\n// Deposit, withdrawal, admin creation and transfer return the transaction: keep its ids for the follow-up requests\n// (get by id / by reference, update, delete, reverse a transfer).\nif (ok && req.getMethod() === \"POST\" && /\\/api\\/v1\\/(transactions(\\/me)?|transfers)$/.test(path)) {\n  const transaction = res.getBody();\n  if (transaction && transaction.id) {\n    bru.setVar(\"transactionId\", transaction.id);\n    bru.setVar(\"transactionReference\", transaction.reference);\n    if (transaction.transferReference) {\n      bru.setVar(\"transferReference\", transaction.transferReference);\n    }\n  }\n}\n"
+      },
+      "vars": {
+        "req": [
+          {
+            "uid": "wY0BsRPWolX1Fx2ZhyEGU",
+            "name": "userWalletUrl",
+            "value": "http://localhost:8000",
+            "enabled": true
+          },
+          {
+            "uid": "tohB795tWAZ0Kl41ky2e0",
+            "name": "transactionUrl",
+            "value": "http://localhost:8000",
+            "enabled": true
+          },
+          {
+            "uid": "KnIoXN9z8waIWHvYcU3m8",
+            "name": "adminIdentifier",
+            "value": "0100000000",
+            "enabled": true
+          },
+          {
+            "uid": "2YC1Imo6TeRM5vhJVCeYK",
+            "name": "adminPassword",
+            "value": "CHANGE_ME_ADMIN_PASSWORD",
+            "enabled": true
+          },
+          {
+            "uid": "zZVZM0apb5YkqDK86NDll",
+            "name": "userIdentifier",
+            "value": "0701020304",
+            "enabled": true
+          },
+          {
+            "uid": "T1vUKKnVt0EWvt4uXR6yb",
+            "name": "userPassword",
+            "value": "Secret123",
+            "enabled": true
+          },
+          {
+            "uid": "9DWOnCk8gvuqlxG7cNKSN",
+            "name": "targetUserId",
+            "value": "2",
+            "enabled": true
+          },
+          {
+            "uid": "rMIF6NaLFOCv5CI709maa",
+            "name": "targetWalletId",
+            "value": "2",
+            "enabled": true
+          },
+          {
+            "uid": "G7jpiaTA3GDxZYQOspUWj",
+            "name": "transactionId",
+            "value": "1",
+            "enabled": true
+          },
+          {
+            "uid": "YsEXWZ1tGtLkoCaoHIYlc",
+            "name": "transactionReference",
+            "value": "00000000-0000-0000-0000-000000000000",
+            "enabled": true
+          },
+          {
+            "uid": "oBlxo30BGWFK42wYQwx1D",
+            "name": "transferReference",
+            "value": "00000000-0000-0000-0000-000000000000",
+            "enabled": true
+          }
+        ],
+        "res": []
+      },
+      "tests": ""
+    },
+    "docs": "Log in with \"Login (admin)\" or \"Login (user)\": the collection script stores accessToken, refreshToken, userId and walletId, and every other request sends the accessToken as a Bearer token. After a deposit, withdrawal or transfer it also stores transactionId, transactionReference and transferReference. Tokens live in runtime variables: log in again after restarting Bruno."
+  }
+}
