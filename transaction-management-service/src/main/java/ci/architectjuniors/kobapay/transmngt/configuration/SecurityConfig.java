@@ -1,14 +1,15 @@
 package ci.architectjuniors.kobapay.transmngt.configuration;
 
-import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
-import ci.architectjuniors.kobapay.common.security.SecurityDefaults;
-import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+
+import ci.architectjuniors.kobapay.common.security.SecurityDefaults;
+import ci.architectjuniors.kobapay.common.security.SecurityErrorHandler;
+import ci.architectjuniors.kobapay.common.security.KeycloakJwtAuthenticationConverter;
 
 /**
  * transaction-management-service is an independent service with its own protection: it manages no

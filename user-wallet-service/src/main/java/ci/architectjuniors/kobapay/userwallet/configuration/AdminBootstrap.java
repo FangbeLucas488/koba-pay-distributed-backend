@@ -1,15 +1,17 @@
 package ci.architectjuniors.kobapay.userwallet.configuration;
 
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Component;
+
 import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.userwallet.configuration.properties.BootstrapAdminProperties;
 import ci.architectjuniors.kobapay.userwallet.repository.UserRepository;
 import ci.architectjuniors.kobapay.userwallet.service.user.UserProvisioner;
 import ci.architectjuniors.kobapay.userwallet.utils.Identifiers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.stereotype.Component;
 
 /**
  * Creates the first administrator at startup (profile + wallet + Keycloak account with the ADMIN role), so the
@@ -19,42 +21,30 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@EnableConfigurationProperties(BootstrapAdminProperties.class)
 public class AdminBootstrap implements ApplicationRunner {
 
     private final UserProvisioner provisioner;
     private final UserRepository userRepository;
-
-    @Value("${koba-pay.bootstrap-admin.email:}")
-    private String email;
-
-    @Value("${koba-pay.bootstrap-admin.phone:}")
-    private String phone;
-
-    @Value("${koba-pay.bootstrap-admin.password:}")
-    private String password;
-
-    @Value("${koba-pay.bootstrap-admin.first-name:Admin}")
-    private String firstName;
-
-    @Value("${koba-pay.bootstrap-admin.last-name:KobaPay}")
-    private String lastName;
+    private final BootstrapAdminProperties admin;
 
     @Override
     public void run(ApplicationArguments args) {
-        if (email.isBlank()) {
+        if (admin.email().isBlank()) {
             return;
         }
-        if (phone.isBlank() || password.isBlank()) {
+        if (admin.phone().isBlank() || admin.password().isBlank()) {
             log.warn("Bootstrap admin skipped: phone and password must be set along with the email");
             return;
         }
-        if (userRepository.existsByEmail(Identifiers.normalizeEmail(email))) {
+        if (userRepository.existsByEmail(Identifiers.normalizeEmail(admin.email()))) {
             log.info("Bootstrap admin already exists, nothing to do");
             return;
         }
         try {
-            provisioner.provision(lastName, firstName, phone, email, password, Role.ADMIN);
-            log.info("Bootstrap admin created ({})", email);
+            provisioner.provision(admin.lastName(), admin.firstName(), admin.phone(), admin.email(),
+                    admin.password(), Role.ADMIN);
+            log.info("Bootstrap admin created ({})", admin.email());
         } catch (RuntimeException e) {
             log.warn("Bootstrap admin could not be created: {}", e.getMessage());
         }

@@ -1,9 +1,10 @@
 package ci.architectjuniors.kobapay.transmngt.configuration.properties;
 
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * How this service authenticates to Keycloak ({@code koba-pay.keycloak.*}) to call user-wallet-service.

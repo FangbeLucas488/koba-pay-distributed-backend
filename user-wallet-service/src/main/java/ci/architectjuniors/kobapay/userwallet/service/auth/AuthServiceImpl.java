@@ -2,6 +2,7 @@ package ci.architectjuniors.kobapay.userwallet.service.auth;
 
 import ci.architectjuniors.kobapay.common.exception.TooManyAttemptsException;
 import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.common.validation.Patterns;
 import ci.architectjuniors.kobapay.userwallet.exception.InvalidCredentialsException;
 import ci.architectjuniors.kobapay.userwallet.model.dto.auth.AuthResponse;
 import ci.architectjuniors.kobapay.userwallet.model.dto.auth.LoginRequest;
@@ -18,6 +19,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.regex.Pattern;
+
 /**
  * Authentication logic. Keycloak owns the credentials and the sessions: this class only translates the
  * KobaPay API (phone number or email + password, refresh token) into Keycloak calls and attaches the
@@ -32,6 +35,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[a-zA-Z]{2,}$");
 
     private final UserProvisioner provisioner;
     private final KeycloakTokenClient keycloakTokens;
@@ -54,6 +59,10 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse login(LoginRequest request) {
         String identifier = request.identifier().trim();
         boolean byEmail = identifier.contains("@");
+        // Malformed identifiers are refused here: no Keycloak call, no lockout entry
+        if (byEmail ? !EMAIL.matcher(identifier).matches() : !identifier.matches(Patterns.PHONE_CI)) {
+            throw new InvalidCredentialsException();
+        }
         // Keycloak usernames are the normalized phone numbers; emails are accepted as login too.
         String key = byEmail ? Identifiers.normalizeEmail(identifier) : Identifiers.normalizePhone(identifier);
 

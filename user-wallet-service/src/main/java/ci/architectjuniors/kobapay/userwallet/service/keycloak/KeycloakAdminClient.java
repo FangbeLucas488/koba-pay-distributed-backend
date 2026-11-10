@@ -1,13 +1,12 @@
 package ci.architectjuniors.kobapay.userwallet.service.keycloak;
 
-import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
-import ci.architectjuniors.kobapay.common.security.Role;
-import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
-import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.net.URI;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -16,24 +15,24 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
-
-import java.net.URI;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import ci.architectjuniors.kobapay.common.exception.DuplicateResourceException;
+import ci.architectjuniors.kobapay.common.security.Role;
+import ci.architectjuniors.kobapay.userwallet.configuration.properties.KeycloakProperties;
+import ci.architectjuniors.kobapay.userwallet.exception.KeycloakException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.reactive.function.BodyInserters;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
  * User administration in Keycloak (Admin REST API), authenticated as the service account of the admin
  * client. Keycloak is the owner of the credentials: the password is sent once at creation and never stored
  * in KobaPay.
  */
-@Component
 @Slf4j
+@Component
 @RequiredArgsConstructor
 public class KeycloakAdminClient {
 
@@ -44,12 +43,11 @@ public class KeycloakAdminClient {
             };
     private static final String DUPLICATE = "Téléphone ou email déjà utilisé";
 
-    private final RestClient rest;
+    private final WebClient webClient;
     private final KeycloakProperties properties;
 
     private String cachedToken;
     private Instant cachedTokenExpiry = Instant.EPOCH;
-
 
     /**
      * Creates the account (enabled, permanent password, role) and returns its Keycloak id. If the role can
@@ -58,7 +56,7 @@ public class KeycloakAdminClient {
      * @throws DuplicateResourceException phone number (username) or email already used in Keycloak
      */
     public String createUser(NewKeycloakUser user) {
-        Map<String, Object> body = profileBody(user.userId(), user.phoneNumber(), user.email());
+        Map<String, Object> body = profileBody(null, user.phoneNumber(), user.email());
         body.put("username", user.phoneNumber());
         body.put("enabled", true);
         body.put("emailVerified", true);
@@ -66,16 +64,17 @@ public class KeycloakAdminClient {
 
         String keycloakId;
         try {
-            ResponseEntity<Void> response = rest.post().uri(properties.adminPath() + "/users")
+            ResponseEntity<Void> response = webClient.post().uri(properties.adminPath() + "/users")
                     .header(HttpHeaders.AUTHORIZATION, bearer())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
+                    .bodyValue(body)
                     .retrieve()
-                    .toBodilessEntity();
-            keycloakId = idFromLocation(response.getHeaders().getLocation());
-        } catch (HttpClientErrorException.Conflict e) {
+                    .toBodilessEntity()
+                    .block();
+            keycloakId = idFromLocation(response == null ? null : response.getHeaders().getLocation());
+        } catch (WebClientResponseException.Conflict e) {
             throw new DuplicateResourceException(DUPLICATE);
-        } catch (RestClientException e) {
+        } catch (WebClientException e) {
             throw new KeycloakException("Could not create the user in Keycloak", e);
         }
 
@@ -89,35 +88,37 @@ public class KeycloakAdminClient {
     }
 
     /**
-     * Updates the login data (phone number, email). The password is never changed here.
+     * Updates the login data (phone number, email) and the KobaPay id. The password is never changed here.
+     * Keycloak replaces ALL the attributes of the user, so {@code userId} must always be sent: leaving it out
+     * would erase the {@code user_id} claim from the next tokens.
      */
     public void updateUser(String keycloakId, Long userId, String phoneNumber, String email) {
         Map<String, Object> body = profileBody(userId, phoneNumber, email);
         body.put("username", phoneNumber);
         try {
-            rest.put().uri(properties.adminPath() + "/users/{id}", keycloakId)
+            webClient.put().uri(properties.adminPath() + "/users/{id}", keycloakId)
                     .header(HttpHeaders.AUTHORIZATION, bearer())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
+                    .bodyValue(body)
                     .retrieve()
-                    .toBodilessEntity();
-        } catch (HttpClientErrorException.Conflict e) {
+                    .toBodilessEntity()
+                    .block();
+        } catch (WebClientResponseException.Conflict e) {
             throw new DuplicateResourceException(DUPLICATE);
-        } catch (RestClientException e) {
+        } catch (WebClientException e) {
             throw new KeycloakException("Could not update the user in Keycloak", e);
         }
     }
 
-    /**
-     * Gives the account exactly one application role (USER or ADMIN), replacing the previous one.
-     */
+    /** Gives the account exactly one application role (USER or ADMIN), replacing the previous one. */
     public void replaceRole(String keycloakId, Role newRole) {
         try {
-            List<Map<String, Object>> current = rest.get()
+            List<Map<String, Object>> current = webClient.get()
                     .uri(properties.adminPath() + "/users/{id}/role-mappings/realm", keycloakId)
                     .header(HttpHeaders.AUTHORIZATION, bearer())
                     .retrieve()
-                    .body(LIST_OF_MAPS);
+                    .bodyToMono(LIST_OF_MAPS)
+                    .block();
             List<Map<String, Object>> toRemove = new ArrayList<>();
             if (current != null) {
                 for (Map<String, Object> role : current) {
@@ -127,39 +128,37 @@ public class KeycloakAdminClient {
                 }
             }
             if (!toRemove.isEmpty()) {
-                rest.method(HttpMethod.DELETE)
+                webClient.method(HttpMethod.DELETE)
                         .uri(properties.adminPath() + "/users/{id}/role-mappings/realm", keycloakId)
                         .header(HttpHeaders.AUTHORIZATION, bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .body(toRemove)
+                        .bodyValue(toRemove)
                         .retrieve()
-                        .toBodilessEntity();
+                        .toBodilessEntity()
+                        .block();
             }
             assignRole(keycloakId, newRole);
-        } catch (RestClientException e) {
+        } catch (WebClientException e) {
             throw new KeycloakException("Could not change the role in Keycloak", e);
         }
     }
 
-    /**
-     * @return nothing: deleting an account that no longer exists is not an error.
-     */
+    /** @return nothing: deleting an account that no longer exists is not an error. */
     public void deleteUser(String keycloakId) {
         try {
-            rest.delete().uri(properties.adminPath() + "/users/{id}", keycloakId)
+            webClient.delete().uri(properties.adminPath() + "/users/{id}", keycloakId)
                     .header(HttpHeaders.AUTHORIZATION, bearer())
                     .retrieve()
-                    .toBodilessEntity();
-        } catch (HttpClientErrorException.NotFound e) {
+                    .toBodilessEntity()
+                    .block();
+        } catch (WebClientResponseException.NotFound e) {
             log.debug("Keycloak user {} was already deleted", keycloakId);
-        } catch (RestClientException e) {
+        } catch (WebClientException e) {
             throw new KeycloakException("Could not delete the user in Keycloak", e);
         }
     }
 
-    /**
-     * Compensation helper: never throws, the original failure matters more.
-     */
+    /** Compensation helper: never throws, the original failure matters more. */
     public void deleteQuietly(String keycloakId) {
         try {
             deleteUser(keycloakId);
@@ -172,32 +171,38 @@ public class KeycloakAdminClient {
 
     private void assignRole(String keycloakId, Role role) {
         try {
-            Map<String, Object> representation = rest.get()
+            Map<String, Object> representation = webClient.get()
                     .uri(properties.adminPath() + "/roles/{name}", role.name())
                     .header(HttpHeaders.AUTHORIZATION, bearer())
                     .retrieve()
-                    .body(MAP);
-            rest.post().uri(properties.adminPath() + "/users/{id}/role-mappings/realm", keycloakId)
+                    .bodyToMono(MAP)
+                    .block();
+            webClient.post().uri(properties.adminPath() + "/users/{id}/role-mappings/realm", keycloakId)
                     .header(HttpHeaders.AUTHORIZATION, bearer())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(List.of(representation))
+                    .bodyValue(List.of(representation))
                     .retrieve()
-                    .toBodilessEntity();
-        } catch (RestClientException e) {
+                    .toBodilessEntity()
+                    .block();
+        } catch (WebClientException e) {
             throw new KeycloakException("Could not assign the role " + role + " in Keycloak", e);
         }
     }
 
     /**
      * Only what authentication needs: names and other profile data stay in the KobaPay database.
+     * @param userId KobaPay id, {@code null} at creation (it does not exist before the database insert)
      */
     private static Map<String, Object> profileBody(Long userId, String phoneNumber, String email) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("email", email);
-        // Declared in the realm user profile; mapped to the "user_id" and "phone_number" claims of the tokens.
-        body.put("attributes", Map.of(
-                "user_id", List.of(String.valueOf(userId)),
-                "phone_number", List.of(phoneNumber)));
+        // Declared in the realm user profile; mapped to the "phone_number" and "user_id" claims of the tokens.
+        Map<String, List<String>> attributes = new LinkedHashMap<>();
+        attributes.put("phone_number", List.of(phoneNumber));
+        if (userId != null) {
+            attributes.put("user_id", List.of(String.valueOf(userId)));
+        }
+        body.put("attributes", attributes);
         return body;
     }
 
@@ -222,9 +227,7 @@ public class KeycloakAdminClient {
         return "Bearer " + adminToken();
     }
 
-    /**
-     * Service-account token (client credentials), cached until shortly before it expires.
-     */
+    /** Service-account token (client credentials), cached until shortly before it expires. */
     private synchronized String adminToken() {
         if (cachedToken != null && Instant.now().isBefore(cachedTokenExpiry.minusSeconds(30))) {
             return cachedToken;
@@ -234,11 +237,12 @@ public class KeycloakAdminClient {
         form.add("client_id", properties.adminClientId());
         form.add("client_secret", properties.adminClientSecret());
         try {
-            Map<String, Object> body = rest.post().uri(properties.openIdPath() + "/token")
+            Map<String, Object> body = webClient.post().uri(properties.openIdPath() + "/token")
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(form)
+                    .body(BodyInserters.fromFormData(form))
                     .retrieve()
-                    .body(MAP);
+                    .bodyToMono(MAP)
+                    .block();
             if (body == null || !(body.get("access_token") instanceof String token)) {
                 throw new KeycloakException("Unexpected admin token response from Keycloak", null);
             }
@@ -246,7 +250,7 @@ public class KeycloakAdminClient {
             cachedToken = token;
             cachedTokenExpiry = Instant.now().plusSeconds(expiresIn);
             return token;
-        } catch (RestClientException e) {
+        } catch (WebClientException e) {
             throw new KeycloakException("Could not obtain the Keycloak admin token (check the admin client secret)", e);
         }
     }

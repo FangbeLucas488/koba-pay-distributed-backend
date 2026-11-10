@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -31,11 +32,9 @@ public class UserProvisioner {
 
     private final UserRepository userRepository;
     private final KeycloakAdminClient keycloak;
-    private final PlatformTransactionManager transactionManager;
 
-    /**
-     * @throws DuplicateResourceException phone number or email already in use
-     */
+    /** @throws DuplicateResourceException phone number or email already in use */
+    @Transactional
     public UserEntity provision(String lastName, String firstName, String phoneNumber, String email,
                                 String password, Role role) {
         String phone = Identifiers.normalizePhone(phoneNumber);
@@ -47,32 +46,27 @@ public class UserProvisioner {
             throw new DuplicateResourceException(EMAIL_TAKEN);
         }
 
-        AtomicReference<String> createdInKeycloak = new AtomicReference<>();
+        // Nothing to clean up if this fails: the account was not created.
+        String keycloakId = keycloak.createUser(new NewKeycloakUser(phone, mail, password, role));
         try {
-            return new TransactionTemplate(transactionManager).execute(status -> {
-                UserEntity user = UserEntity.builder()
-                        .lastName(lastName.trim())
-                        .firstName(firstName.trim())
-                        .phoneNumber(phone)
-                        .email(mail)
-                        .role(role)
-                        .build();
-                user.attachWallet(new WalletEntity());
-                UserEntity saved = userRepository.saveAndFlush(user);
+            UserEntity user = UserEntity.builder()
+                    .lastName(lastName.trim())
+                    .firstName(firstName.trim())
+                    .phoneNumber(phone)
+                    .email(mail)
+                    .role(role)
+                    .keycloakId(keycloakId)
+                    .build();
+            user.attachWallet(new WalletEntity());
 
-                String keycloakId = keycloak.createUser(new NewKeycloakUser(saved.getId(), phone, mail,
-                        password, role));
-                createdInKeycloak.set(keycloakId);
-                saved.setKeycloakId(keycloakId);
-                return saved;
-            });
+            UserEntity saved = userRepository.saveAndFlush(user); // the only database write
+            keycloak.updateUser(keycloakId, saved.getId(), phone, mail);
+            return saved;
+        } catch (DataIntegrityViolationException e) { // concurrent registration: a unique constraint caught it
+            keycloak.deleteQuietly(keycloakId);
+            throw new DuplicateResourceException("Téléphone ou email déjà utilisé");
         } catch (RuntimeException e) {
-            if (createdInKeycloak.get() != null) {
-                keycloak.deleteQuietly(createdInKeycloak.get());
-            }
-            if (e instanceof DataIntegrityViolationException) { // concurrent registration: the unique constraint catches it
-                throw new DuplicateResourceException("Téléphone ou email déjà utilisé");
-            }
+            keycloak.deleteQuietly(keycloakId);
             throw e;
         }
     }
