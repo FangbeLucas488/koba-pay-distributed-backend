@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: kobapay-discovery-server
+
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+  client:
+    # The registry does not register itself in itself and has no other registry to read
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka
+  server:
+    # Development: drop a stopped instance quickly instead of waiting for the safe production behaviour
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000

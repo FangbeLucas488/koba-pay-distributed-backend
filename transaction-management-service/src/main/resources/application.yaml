@@ -70,3 +70,15 @@ logging:
   level:
     root: INFO
     ci.architectjuniors.kobapay.transmngt: DEBUG
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    # Address other services use to reach this one: "localhost" outside Docker, the service name inside Docker
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    instance-id: ${eureka.instance.hostname}:${spring.application.name}:${server.port:8081}
+    metadata-map:
+      # Public paths owned by this service: the gateway builds its routes from this list
+      gateway-paths: /api/v1/transactions/**,/api/v1/transfers/**
