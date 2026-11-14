@@ -25,7 +25,7 @@ import java.util.UUID;
  * Back-office endpoint used by an administrator after a customer reports a transfer to the wrong person.
  */
 @RestController
-@RequestMapping("/api/v1/transfers")
+@RequestMapping("/transfers")
 @RequiredArgsConstructor
 @Tag(name = "Transfers", description = "Money transfers between KobaPay users")
 public class TransferReversalController {

@@ -21,7 +21,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/wallets")
+@RequestMapping("/wallets")
 @RequiredArgsConstructor
 @Tag(name = "Wallets", description = "Wallets, balances and balance movements")
 public class WalletController {

@@ -62,7 +62,7 @@ public class UserWalletClientImpl implements UserWalletClient {
     @Override
     public WalletView getWallet(Long walletId) {
         return call(webClient.get()
-                .uri("/api/v1/wallets/{id}", walletId)
+                .uri("/wallets/{id}", walletId)
                 .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
@@ -73,7 +73,7 @@ public class UserWalletClientImpl implements UserWalletClient {
     @Override
     public WalletView getWalletByUserId(Long userId) {
         return call(webClient.get()
-                .uri("/api/v1/wallets/users/{userId}", userId)
+                .uri("/wallets/users/{userId}", userId)
                 .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
@@ -85,7 +85,7 @@ public class UserWalletClientImpl implements UserWalletClient {
     public WalletView getWalletByPhoneNumber(String phoneNumber) {
         // Use a URI template so the '+' in numbers such as '+225...' is encoded as %2B.
         return call(webClient.get()
-                .uri("/api/v1/wallets/phone?phoneNumber={phoneNumber}", phoneNumber)
+                .uri("/wallets/phone?phoneNumber={phoneNumber}", phoneNumber)
                 .headers(h -> h.setBearerAuth(currentBearerToken()))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError,
@@ -113,7 +113,7 @@ public class UserWalletClientImpl implements UserWalletClient {
     private BigDecimal changeBalance(String operation, Long walletId, BigDecimal amount, UUID reference) {
         String token = accessTokens.bearerToken();
         WalletView updated = call(webClient.post()
-                .uri("/api/v1/wallets/{id}/{operation}", walletId, operation)
+                .uri("/wallets/{id}/{operation}", walletId, operation)
                 .bodyValue(new BalanceChangeRequest(amount, reference))
                 .headers(h -> h.setBearerAuth(token))
                 .retrieve()

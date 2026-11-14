@@ -45,31 +45,31 @@ class AuthControllerSecurityTest {
     void refresh_isPublic_evenWithAnExpiredAccessToken() throws Exception {
         when(jwtDecoder.decode("expired")).thenThrow(new BadJwtException("expired"));
 
-        mvc.perform(post("/api/v1/auth/refresh").header("Authorization", "Bearer expired")
+        mvc.perform(post("/auth/refresh").header("Authorization", "Bearer expired")
                         .contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
                 .andExpect(status().isOk());
     }
 
     @Test
     void logout_isPublic() throws Exception {
-        mvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
+        mvc.perform(post("/auth/logout").contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void login_isPublic() throws Exception {
         // An empty body is invalid (400), which proves the request got past the security layer.
-        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void me_withoutToken_returns401() throws Exception {
-        mvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/auth/me")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void me_withToken_returns200() throws Exception {
-        mvc.perform(get("/api/v1/auth/me").with(user(10L, Role.USER))).andExpect(status().isOk());
+        mvc.perform(get("/auth/me").with(user(10L, Role.USER))).andExpect(status().isOk());
     }
 }
