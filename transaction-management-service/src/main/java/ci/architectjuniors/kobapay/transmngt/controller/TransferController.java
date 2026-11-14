@@ -26,7 +26,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 
 @RestController
-@RequestMapping("/api/v1/transfers")
+@RequestMapping("/transfers")
 @RequiredArgsConstructor
 @Tag(name = "Transfers", description = "Money transfers between KobaPay users")
 public class TransferController {

@@ -11,7 +11,7 @@ spring:
         webflux:
           httpclient:
             connect-timeout: 3000 # ms to open a connection to a service
-            response-timeout: 30s # max wait for a service answer
+            response-timeout: 60s # max wait for a service answer
 
 server:
   port: 8000

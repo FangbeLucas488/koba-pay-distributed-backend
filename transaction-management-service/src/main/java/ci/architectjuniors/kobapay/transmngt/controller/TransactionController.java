@@ -32,7 +32,7 @@ import java.net.URI;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/transactions")
+@RequestMapping("/transactions")
 @RequiredArgsConstructor
 @Tag(name = "Transactions", description = "Transaction history and management")
 public class TransactionController {
@@ -91,7 +91,7 @@ public class TransactionController {
             @Parameter(hidden = true) @AuthenticationPrincipal AuthUser currentUser) {
         TransactionResponse created = transactionService.createForUser(currentUser.id(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/api/v1/transactions/{id}").buildAndExpand(created.id()).toUri();
+                .path("/transactions/{id}").buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
     }
 

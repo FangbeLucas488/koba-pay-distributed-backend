@@ -31,7 +31,7 @@ public class SecurityConfig {
      * Routes that must work without (or despite) an access token.
      */
     static final String[] PUBLIC_AUTH_PATHS = {
-            "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout"};
+            "/auth/register", "/auth/login", "/auth/refresh", "/auth/logout"};
 
     @Bean
     @Order(1)

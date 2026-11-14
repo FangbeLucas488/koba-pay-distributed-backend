@@ -48,56 +48,56 @@ class WalletControllerSecurityTest {
 
     @Test
     void noToken_returns401() throws Exception {
-        mvc.perform(get("/api/v1/wallets/1")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/wallets/1")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void owner_canReadOwnWallet() throws Exception {
         when(walletRepository.existsByIdAndUserId(1L, 10L)).thenReturn(true);
 
-        mvc.perform(get("/api/v1/wallets/1").with(user(10L, Role.USER))).andExpect(status().isOk());
+        mvc.perform(get("/wallets/1").with(user(10L, Role.USER))).andExpect(status().isOk());
     }
 
     @Test
     void nonOwner_cannotReadAnotherWallet_returns403() throws Exception {
         when(walletRepository.existsByIdAndUserId(1L, 99L)).thenReturn(false);
 
-        mvc.perform(get("/api/v1/wallets/1").with(user(99L, Role.USER))).andExpect(status().isForbidden());
+        mvc.perform(get("/wallets/1").with(user(99L, Role.USER))).andExpect(status().isForbidden());
     }
 
     @Test
     void user_cannotListAllWallets_returns403() throws Exception {
-        mvc.perform(get("/api/v1/wallets").with(user(10L, Role.USER))).andExpect(status().isForbidden());
+        mvc.perform(get("/wallets").with(user(10L, Role.USER))).andExpect(status().isForbidden());
     }
 
     @Test
     void admin_canListAllWallets() throws Exception {
-        mvc.perform(get("/api/v1/wallets").with(user(1L, Role.ADMIN))).andExpect(status().isOk());
+        mvc.perform(get("/wallets").with(user(1L, Role.ADMIN))).andExpect(status().isOk());
     }
 
     // ---------- credit / debit: service scopes only ----------
 
     @Test
     void creditScope_canCredit() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
+        mvc.perform(post("/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
                 .with(service("wallet:credit"))).andExpect(status().isOk());
     }
 
     @Test
     void debitScope_canDebit() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/debit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
+        mvc.perform(post("/wallets/1/debit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
                 .with(service("wallet:debit"))).andExpect(status().isOk());
     }
 
     @Test
     void creditScope_cannotDebit_returns403() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/debit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
+        mvc.perform(post("/wallets/1/debit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
                 .with(service("wallet:credit"))).andExpect(status().isForbidden());
     }
 
     @Test
     void user_evenAdminWithUserScopes_cannotCreditDirectly_returns403() throws Exception {
-        mvc.perform(post("/api/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
+        mvc.perform(post("/wallets/1/credit").contentType(MediaType.APPLICATION_JSON).content(MOVEMENT)
                         .with(user(1L, Role.ADMIN, "wallet:deposit", "wallet:withdraw", "transfer:send")))
                 .andExpect(status().isForbidden());
     }

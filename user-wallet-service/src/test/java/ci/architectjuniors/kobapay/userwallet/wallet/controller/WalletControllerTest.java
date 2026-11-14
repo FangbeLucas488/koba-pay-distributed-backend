@@ -81,7 +81,7 @@ class WalletControllerTest {
         when(walletService.findAll(any(Pageable.class)))
                 .thenReturn(new PageResponse<>(List.of(WALLET), 0, 20, 1, 1));
 
-        mockMvc.perform(get("/api/v1/wallets"))
+        mockMvc.perform(get("/wallets"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(1))
                 .andExpect(jsonPath("$.totalElements").value(1));
@@ -96,7 +96,7 @@ class WalletControllerTest {
     void getById_shouldReturn200() throws Exception {
         when(walletService.getById(1L)).thenReturn(WALLET);
 
-        mockMvc.perform(get("/api/v1/wallets/1"))
+        mockMvc.perform(get("/wallets/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.userId").value(5))
@@ -109,16 +109,16 @@ class WalletControllerTest {
     void getById_shouldReturn404WhenUnknown() throws Exception {
         when(walletService.getById(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
-        mockMvc.perform(get("/api/v1/wallets/99"))
+        mockMvc.perform(get("/wallets/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Portefeuille introuvable (id=99)"))
-                .andExpect(jsonPath("$.path").value("/api/v1/wallets/99"));
+                .andExpect(jsonPath("$.path").value("/wallets/99"));
     }
 
     @Test
     @DisplayName("GET /wallets/{id}: 400 if the id is not a number")
     void getById_shouldReturn400WhenIdIsNotANumber() throws Exception {
-        mockMvc.perform(get("/api/v1/wallets/abc"))
+        mockMvc.perform(get("/wallets/abc"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(walletService);
@@ -129,7 +129,7 @@ class WalletControllerTest {
     void getByUserId_shouldReturn200() throws Exception {
         when(walletService.getByUserId(5L)).thenReturn(WALLET);
 
-        mockMvc.perform(get("/api/v1/wallets/users/5"))
+        mockMvc.perform(get("/wallets/users/5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.userId").value(5));
@@ -140,7 +140,7 @@ class WalletControllerTest {
     void getByUserId_shouldReturn404WhenNoWallet() throws Exception {
         when(walletService.getByUserId(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
-        mockMvc.perform(get("/api/v1/wallets/users/99"))
+        mockMvc.perform(get("/wallets/users/99"))
                 .andExpect(status().isNotFound());
     }
 
@@ -154,7 +154,7 @@ class WalletControllerTest {
         when(walletService.getBalance(1L))
                 .thenReturn(new WalletBalanceResponse(1L, new BigDecimal("2500"), "XOF"));
 
-        mockMvc.perform(get("/api/v1/wallets/1/balance"))
+        mockMvc.perform(get("/wallets/1/balance"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.walletId").value(1))
                 .andExpect(jsonPath("$.balance").value(2500))
@@ -166,7 +166,7 @@ class WalletControllerTest {
     void getBalance_shouldReturn404WhenUnknown() throws Exception {
         when(walletService.getBalance(99L)).thenThrow(new ResourceNotFoundException("Portefeuille", 99L));
 
-        mockMvc.perform(get("/api/v1/wallets/99/balance"))
+        mockMvc.perform(get("/wallets/99/balance"))
                 .andExpect(status().isNotFound());
     }
 
@@ -179,7 +179,7 @@ class WalletControllerTest {
     void getByPhoneNumber_shouldReturnWallet() throws Exception {
         when(walletService.getByPhoneNumber("+2250701020304")).thenReturn(WALLET);
 
-        mockMvc.perform(get("/api/v1/wallets/phone").param("phoneNumber", "+2250701020304"))
+        mockMvc.perform(get("/wallets/phone").param("phoneNumber", "+2250701020304"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ownerFirstName").value("Awa"));
     }
@@ -196,7 +196,7 @@ class WalletControllerTest {
     void credit_shouldReturnWallet() throws Exception {
         when(walletService.credit(eq(1L), any(BigDecimal.class), eq(REFERENCE))).thenReturn(WALLET);
 
-        mockMvc.perform(post("/api/v1/wallets/1/credit").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/wallets/1/credit").contentType(MediaType.APPLICATION_JSON)
                         .content(MOVEMENT_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.balance").value(2500));
@@ -208,7 +208,7 @@ class WalletControllerTest {
         when(walletService.debit(eq(1L), any(BigDecimal.class), eq(REFERENCE)))
                 .thenThrow(new InsufficientBalanceException(new BigDecimal("500"), new BigDecimal("1000")));
 
-        mockMvc.perform(post("/api/v1/wallets/1/debit").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/wallets/1/debit").contentType(MediaType.APPLICATION_JSON)
                         .content(MOVEMENT_JSON))
                 .andExpect(status().isUnprocessableEntity());
     }

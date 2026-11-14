@@ -94,7 +94,6 @@ services:
     environment:
       # Eureka: where to register, and the name other containers use to reach this one
       EUREKA_URL: http://kobapay-discovery-server:8761/eureka
-      EUREKA_INSTANCE_HOSTNAME: user-wallet-service
       # The database is reached through the Docker network, on its internal port
       DB_URL: jdbc:postgresql://user-wallet-db:5432/${USER_WALLET_DB_NAME}
       USER_WALLET_DB_USER: ${USER_WALLET_DB_USER}
@@ -148,7 +147,6 @@ services:
         condition: service_healthy
     environment:
       EUREKA_URL: http://kobapay-discovery-server:8761/eureka
-      EUREKA_INSTANCE_HOSTNAME: transaction-management-service
       TRANSACTION_DB_URL: jdbc:postgresql://transaction-db:5432/${TRANSACTION_DB_NAME}
       TRANSACTION_DB_USER: ${TRANSACTION_DB_USER}
       TRANSACTION_DB_PASSWORD: ${TRANSACTION_DB_PASSWORD}
