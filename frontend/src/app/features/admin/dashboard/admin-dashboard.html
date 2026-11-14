@@ -1,0 +1,145 @@
+<app-page-header title="Tableau de bord" subtitle="Vue d'ensemble de la plateforme.">
+  <app-avatar [fullName]="adminFullName()" [size]="44" tone="dark" />
+</app-page-header>
+
+@if (hasError()) {
+  <app-status-message
+    kind="error"
+    message="Impossible de charger le tableau de bord."
+    (retry)="reload()"
+  />
+} @else if (overview(); as data) {
+  <!-- KPIs -->
+  <section
+    aria-label="Chiffres clés"
+    class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-5"
+  >
+    @for (kpi of kpiCards(); track kpi.label) {
+      <a
+        [routerLink]="kpi.route"
+        class="card flex flex-col gap-2.5 p-6 text-ink no-underline hover:text-ink"
+      >
+        <span class="text-[15px] text-ink-muted">{{ kpi.label }}</span>
+        <span class="font-display text-[32px] font-bold tracking-[-0.01em]">
+          {{ kpi.value }} <span class="text-[15px] font-medium text-ink-muted">{{ kpi.unit }}</span>
+        </span>
+      </a>
+    }
+  </section>
+
+  <!-- Chart + latest users -->
+  <div class="flex flex-wrap items-stretch gap-6">
+    <section class="card flex min-w-0 flex-[3_1_480px] flex-col gap-6 p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-section">Dépôts et retraits sur 7 jours</h2>
+        <div class="flex gap-5 text-[14px] text-ink-2">
+          <span class="inline-flex items-center gap-2">
+            <span aria-hidden="true" class="size-3 rounded-[3px] bg-green-700"></span>Dépôts
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <span aria-hidden="true" class="size-3 rounded-[3px] bg-amber-400"></span>Retraits
+          </span>
+        </div>
+      </div>
+      <div
+        role="img"
+        aria-label="Histogramme des dépôts et des retraits sur les sept derniers jours"
+        class="flex h-[200px] items-end justify-between gap-3 border-b border-line-icon px-2"
+      >
+        @for (day of chartDays(); track $index) {
+          <div class="flex min-w-0 flex-1 items-end justify-center gap-1">
+            <div
+              class="w-2/5 max-w-7 rounded-t-[6px] bg-green-700"
+              [style.height.px]="day.depositHeight"
+            ></div>
+            <div
+              class="w-2/5 max-w-7 rounded-t-[6px] bg-amber-400"
+              [style.height.px]="day.withdrawalHeight"
+            ></div>
+          </div>
+        }
+      </div>
+      <div
+        class="-mt-3 flex justify-between gap-3 px-2 text-[13px] text-ink-muted"
+        aria-hidden="true"
+      >
+        @for (day of chartDays(); track $index) {
+          <span class="flex-1 text-center">{{ day.label }}</span>
+        }
+      </div>
+    </section>
+
+    <section class="card flex min-w-0 flex-[2_1_320px] flex-col gap-4 p-7">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-section">Derniers inscrits</h2>
+        <a
+          routerLink="/admin/users"
+          class="inline-flex min-h-touch items-center text-[15px] font-semibold"
+          >Tout voir</a
+        >
+      </div>
+      <ul class="flex list-none flex-col">
+        @for (user of data.recentUsers; track user.id) {
+          <li class="flex items-center gap-3.5 border-t border-sand-100 py-3">
+            <app-avatar [fullName]="user.lastName + ' ' + user.firstName" [size]="40" tone="soft" />
+            <div class="flex min-w-0 flex-1 flex-col">
+              <span class="font-semibold">{{ user.lastName }} {{ user.firstName }}</span>
+              <span class="truncate text-[14px] text-ink-muted">{{ user.email }}</span>
+            </div>
+            <span class="flex-none text-[14px] text-ink-muted">{{
+              user.createdAt | date: 'dd MMM'
+            }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <!-- Latest transactions -->
+  <section class="card flex flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 pb-4">
+      <h2 class="text-section">Dernières transactions</h2>
+      <a
+        routerLink="/admin/transactions"
+        class="inline-flex min-h-touch items-center text-[15px] font-semibold"
+        >Tout voir</a
+      >
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[640px] border-collapse text-[15px]">
+        <thead>
+          <tr class="table-head">
+            <th scope="col" class="px-6 py-3 font-semibold">Portefeuille</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Type</th>
+            <th scope="col" class="px-4 py-3 font-semibold">N°</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Date</th>
+            <th scope="col" class="px-6 py-3 text-right font-semibold">Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (transaction of data.recentTransactions; track transaction.id) {
+            <tr class="table-row">
+              <td class="px-6 py-4 font-medium">{{ transaction.walletId | walletNumber }}</td>
+              <td class="px-4 py-4">
+                <app-badge [tone]="typeTones[transaction.type]">{{
+                  typeLabels[transaction.type]
+                }}</app-badge>
+              </td>
+              <td class="px-4 py-4 text-ink-muted">
+                {{ transaction.reference | transactionReference }}
+              </td>
+              <td class="px-4 py-4 text-ink-muted">
+                {{ transaction.createdAt | date: 'dd MMM y, HH:mm' }}
+              </td>
+              <td class="px-6 py-4 text-right font-semibold whitespace-nowrap">
+                {{ transaction.amount | signedAmount: transaction.type }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <app-loader message="Chargement du tableau de bord…" />
+}

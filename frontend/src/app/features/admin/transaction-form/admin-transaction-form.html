@@ -1,0 +1,145 @@
+<header class="flex flex-col gap-3">
+  <nav aria-label="Fil d'Ariane" class="flex items-center gap-2 text-[15px] text-ink-muted">
+    <a routerLink="/admin/transactions" class="inline-flex min-h-touch items-center font-medium"
+      >Transactions</a
+    >
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" class="font-semibold text-ink">
+      {{
+        isConsultation()
+          ? (viewedTransaction()?.reference ?? '' | transactionReference)
+          : 'Nouvelle transaction'
+      }}
+    </span>
+  </nav>
+  <h1 class="text-page">
+    {{ isConsultation() ? 'Détail de la transaction' : 'Nouvelle transaction' }}
+  </h1>
+</header>
+
+@if (transactionResource.error()) {
+  <app-status-message
+    kind="error"
+    message="Impossible de charger cette transaction."
+    (retry)="transactionResource.reload()"
+  />
+} @else if (walletsResource.error()) {
+  <app-status-message
+    kind="error"
+    message="Impossible de charger les portefeuilles."
+    (retry)="walletsResource.reload()"
+  />
+} @else {
+  <div class="flex flex-wrap items-start gap-6">
+    <!-- Form -->
+    <form
+      class="card flex min-w-0 flex-[3_1_420px] flex-col gap-7 p-8"
+      novalidate
+      (submit)="onSubmit($event)"
+    >
+      @if (submissionError(); as errorMessage) {
+        <div class="alert-danger" role="alert">
+          <app-icon name="alert-triangle" />
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="flex flex-col gap-2">
+        <label class="label" for="transaction-wallet">Portefeuille</label>
+        <select id="transaction-wallet" class="field" [formField]="transactionForm.walletId">
+          @for (walletOption of walletOptions(); track walletOption.id) {
+            <option [value]="walletOption.id">{{ walletOption.label }}</option>
+          }
+        </select>
+        <app-field-error [field]="transactionForm.walletId" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span id="transaction-type-label" class="label">Type de transaction</span>
+        <app-segmented-control
+          class="self-start"
+          groupLabel="Type de transaction"
+          [options]="typeOptions"
+          [disabled]="isConsultation()"
+          [(value)]="transactionType"
+        />
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <label class="label" for="transaction-amount">Montant</label>
+        <app-amount-field
+          inputId="transaction-amount"
+          [highlightError]="hasInsufficientFunds()"
+          [formField]="transactionForm.amount"
+        />
+        <app-field-error [field]="transactionForm.amount" />
+        <app-quick-amounts
+          [amounts]="quickAmounts"
+          [selectedAmount]="amountValue()"
+          [disabled]="isConsultation()"
+          (amountSelected)="selectQuickAmount($event)"
+        />
+        @if (hasInsufficientFunds()) {
+          <div class="alert-danger" role="alert">
+            <app-icon name="alert-triangle" class="mt-px" />
+            <span class="text-[15px]/[1.4]">
+              Solde insuffisant : ce retrait dépasse le solde disponible de
+              {{ selectedWallet()?.balance | fcfa }} FCFA.
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3 border-t border-sand-100 pt-5">
+        <a routerLink="/admin/transactions" class="btn btn-secondary px-[22px]">
+          {{ isConsultation() ? 'Retour' : 'Annuler' }}
+        </a>
+        @if (!isConsultation()) {
+          <button
+            type="submit"
+            class="btn btn-primary disabled:cursor-not-allowed disabled:bg-sand-100 disabled:text-ink-muted"
+            [disabled]="hasInsufficientFunds() || isSubmitting()"
+          >
+            {{ isWithdrawal() ? 'Enregistrer le retrait' : 'Enregistrer le dépôt' }}
+          </button>
+        }
+      </div>
+    </form>
+
+    <!-- Recap -->
+    <aside class="min-w-0 flex-[2_1_300px]">
+      <div class="flex flex-col gap-5 rounded-2xl bg-green-950 p-7 text-white">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-[14px] text-on-dark"> Portefeuille n° {{ recapWalletNumber() }} </span>
+          <span class="text-lg font-semibold">
+            {{ recapOwnerName() }}
+          </span>
+        </div>
+        <div class="h-px bg-divider-on-dark"></div>
+        <dl class="flex flex-col gap-3.5 text-[15px]">
+          @if (selectedWallet(); as wallet) {
+            <div class="flex justify-between gap-4">
+              <dt class="text-on-dark">Solde actuel</dt>
+              <dd class="font-semibold">{{ wallet.balance | fcfa }} FCFA</dd>
+            </div>
+          }
+          <div class="flex justify-between gap-4">
+            <dt class="text-on-dark">{{ isWithdrawal() ? 'Retrait' : 'Dépôt' }}</dt>
+            <dd class="font-semibold">{{ signedAmountLabel() }}</dd>
+          </div>
+        </dl>
+        <div class="h-px bg-divider-on-dark"></div>
+        <div class="flex items-baseline justify-between gap-4">
+          <span class="text-[15px] text-on-dark">Solde après</span>
+          <span class="font-display text-2xl font-bold text-amber-400">
+            @if (hasInsufficientFunds()) {
+              Impossible
+            } @else {
+              {{ balanceAfter() | fcfa }} FCFA
+            }
+          </span>
+        </div>
+      </div>
+    </aside>
+  </div>
+}

@@ -1,0 +1,166 @@
+<div class="flex min-h-screen flex-wrap bg-ground">
+  <!-- Brand panel -->
+  <app-auth-brand-panel [basis]="520">
+    <div class="relative flex max-w-[420px] flex-col gap-8">
+      <h1 class="text-[46px]/[1.08] font-bold tracking-[-0.02em] text-balance">
+        Ouvrez votre portefeuille. Gardez vos frais à zéro.
+      </h1>
+      <ol class="flex list-none flex-col gap-5 p-0">
+        @for (stepLabel of onboardingSteps; track stepLabel; let stepIndex = $index) {
+          <li class="flex items-center gap-4 text-[17px]" [class.text-on-dark]="stepIndex > 0">
+            <span
+              class="flex size-9 flex-none items-center justify-center rounded-full font-semibold"
+              [class]="stepIndex === 0 ? 'bg-amber-400 text-ink' : 'border-2 border-border-on-dark'"
+              aria-hidden="true"
+            >
+              {{ stepIndex + 1 }}
+            </span>
+            {{ stepLabel }}
+          </li>
+        }
+      </ol>
+    </div>
+
+    <p panelFooter class="relative text-[14px] text-on-dark">
+      Vos données sont chiffrées et ne sont jamais partagées.
+    </p>
+  </app-auth-brand-panel>
+
+  <!-- Form -->
+  <section class="flex min-w-0 flex-[1_1_560px] items-center justify-center px-8 py-12">
+    <div class="flex w-full max-w-120 flex-col gap-7">
+      <div class="flex flex-col gap-2">
+        <h2 class="text-[34px] font-bold tracking-[-0.01em]">Créer un compte</h2>
+        <p class="text-base/normal text-ink-muted">Renseignez vos informations pour commencer.</p>
+      </div>
+
+      <form class="flex flex-col gap-5" novalidate (submit)="onSubmit($event)">
+        @if (submissionError(); as errorMessage) {
+          <div class="alert-danger" role="alert">
+            <app-icon name="alert-triangle" />
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5">
+          <div class="flex flex-col gap-2">
+            <label class="label" for="register-last-name">Nom</label>
+            <input
+              id="register-last-name"
+              class="field"
+              type="text"
+              autocomplete="family-name"
+              [class.field-error]="showsError(registerForm.lastName)"
+              [formField]="registerForm.lastName"
+            />
+            <app-field-error [field]="registerForm.lastName" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="label" for="register-first-name">Prénoms</label>
+            <input
+              id="register-first-name"
+              class="field"
+              type="text"
+              autocomplete="given-name"
+              [class.field-error]="showsError(registerForm.firstName)"
+              [formField]="registerForm.firstName"
+            />
+            <app-field-error [field]="registerForm.firstName" />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="label" for="register-phone">Numéro de téléphone</label>
+          <div class="flex gap-2">
+            <span
+              class="flex h-12 flex-none items-center rounded-lg border border-input-border bg-sand-100 px-4 text-base font-medium"
+              aria-hidden="true"
+            >
+              +225
+            </span>
+            <input
+              id="register-phone"
+              class="field min-w-0 flex-1"
+              type="tel"
+              autocomplete="tel-national"
+              placeholder="07 00 00 00 00"
+              [class.field-error]="showsError(registerForm.phone)"
+              [formField]="registerForm.phone"
+            />
+          </div>
+          <app-field-error [field]="registerForm.phone" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="label" for="register-email">E-mail</label>
+          <input
+            id="register-email"
+            class="field"
+            type="email"
+            autocomplete="email"
+            placeholder="nom@exemple.com"
+            [class.field-error]="showsError(registerForm.email)"
+            [formField]="registerForm.email"
+          />
+          <app-field-error [field]="registerForm.email" />
+        </div>
+
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5">
+          <div class="flex flex-col gap-2">
+            <label class="label" for="register-password">Mot de passe</label>
+            <input
+              id="register-password"
+              class="field"
+              type="password"
+              autocomplete="new-password"
+              [class.field-error]="showsError(registerForm.password)"
+              [formField]="registerForm.password"
+            />
+            <app-field-error [field]="registerForm.password" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="label" for="register-confirm-password">Confirmation</label>
+            <input
+              id="register-confirm-password"
+              class="field"
+              type="password"
+              autocomplete="new-password"
+              [class.field-error]="showsError(registerForm.confirmPassword)"
+              [formField]="registerForm.confirmPassword"
+            />
+            <app-field-error [field]="registerForm.confirmPassword" />
+          </div>
+        </div>
+        <p class="-mt-2 text-[14px] text-ink-muted">
+          8 caractères minimum, avec au moins un chiffre.
+        </p>
+
+        <div class="flex flex-col gap-2">
+          <label class="flex cursor-pointer items-start gap-3 text-[15px]/[1.4]">
+            <input
+              type="checkbox"
+              class="mt-0.5 mr-0 mb-0 ml-0 size-5 flex-none accent-green-700"
+              [formField]="registerForm.hasAcceptedTerms"
+            />
+            <span>
+              J'accepte les <a href="#">conditions d'utilisation</a> et la
+              <a href="#">politique de confidentialité</a>.
+            </span>
+          </label>
+          <app-field-error [field]="registerForm.hasAcceptedTerms" />
+        </div>
+
+        <button type="submit" class="btn btn-lg btn-primary gap-2" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <app-loader size="sm" layout="inline" />
+          }
+          {{ isSubmitting() ? 'Creation...' : 'Creer un compte' }}
+        </button>
+      </form>
+
+      <p class="text-center text-[15px] text-ink-muted">
+        Déjà inscrit ? <a routerLink="/login" class="font-semibold">Se connecter</a>
+      </p>
+    </div>
+  </section>
+</div>

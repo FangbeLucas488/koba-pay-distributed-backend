@@ -1,0 +1,158 @@
+<app-page-header [title]="'Bonjour, ' + firstName()" subtitle="Voici l'état de votre portefeuille.">
+  <div class="flex items-center gap-3">
+    <button
+      type="button"
+      aria-label="Notifications"
+      class="flex size-touch cursor-pointer items-center justify-center rounded-lg border border-line-icon bg-surface text-ink"
+    >
+      <app-icon name="bell" />
+    </button>
+    <app-avatar [fullName]="fullName()" [size]="44" tone="amber" />
+  </div>
+</app-page-header>
+
+@if (walletStore.walletResource.error()) {
+  <app-status-message
+    kind="error"
+    message="Impossible de charger votre portefeuille."
+    (retry)="reload()"
+  />
+} @else if (walletStore.wallet(); as wallet) {
+  <!-- Balance + actions -->
+  <section class="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-6">
+    <div
+      class="card-balance relative flex min-h-[220px] flex-col justify-between gap-8 overflow-hidden"
+    >
+      <svg
+        aria-hidden="true"
+        width="360"
+        height="360"
+        viewBox="0 0 360 360"
+        fill="none"
+        class="absolute right-[-120px] bottom-[-160px]"
+      >
+        <circle cx="180" cy="180" r="80" stroke="#F2A33A" stroke-opacity="0.35" stroke-width="2" />
+        <circle cx="180" cy="180" r="130" stroke="#F2A33A" stroke-opacity="0.2" stroke-width="2" />
+        <circle cx="180" cy="180" r="175" stroke="#F2A33A" stroke-opacity="0.1" stroke-width="2" />
+      </svg>
+      <div class="relative flex items-center justify-between text-[15px] text-on-dark">
+        <span>Solde disponible</span>
+        <span class="text-[14px]">Portefeuille n° {{ wallet.id | walletNumber }}</span>
+      </div>
+      <div class="relative font-display text-[52px] font-bold tracking-[-0.02em]">
+        {{ wallet.balance | fcfa }} <span class="text-[22px] font-medium text-amber-400">FCFA</span>
+      </div>
+      <div class="relative flex flex-wrap gap-3">
+        <a
+          routerLink="/operation"
+          [queryParams]="{ mode: 'deposit' }"
+          class="btn btn-accent gap-2 px-5.5"
+        >
+          <app-icon name="arrow-down" [size]="18" [strokeWidth]="2.4" />
+          Déposer
+        </a>
+        <a
+          routerLink="/operation"
+          [queryParams]="{ mode: 'withdrawal' }"
+          class="btn gap-2 border-2 border-border-on-dark-strong px-[22px] text-white hover:text-white"
+        >
+          <app-icon name="arrow-up" [size]="18" [strokeWidth]="2.4" />
+          Retirer
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-rows-2 gap-6">
+      <div class="card flex flex-col justify-center gap-2 p-6">
+        <span class="text-[15px] text-ink-muted">Déposé ce mois-ci</span>
+        <span class="font-display text-[30px] font-bold">
+          {{ monthlyDepositTotal() | fcfa }}
+          <span class="text-base font-medium text-ink-muted">FCFA</span>
+        </span>
+      </div>
+      <div class="card flex flex-col justify-center gap-2 p-6">
+        <span class="text-[15px] text-ink-muted">Retiré ce mois-ci</span>
+        <span class="font-display text-[30px] font-bold">
+          {{ monthlyWithdrawalTotal() | fcfa }}
+          <span class="text-base font-medium text-ink-muted">FCFA</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent transactions -->
+  <section id="history" class="card flex flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 pb-4">
+      <h2 class="text-section">Transactions récentes</h2>
+      <a href="/transactions" class="inline-flex min-h-touch items-center text-[15px] font-semibold"
+        >Tout voir</a
+      >
+    </div>
+
+    @if (transactionsResource.error()) {
+      <div class="px-6 pb-6">
+        <app-status-message
+          kind="error"
+          message="Impossible de charger vos transactions."
+          (retry)="transactionsResource.reload()"
+        />
+      </div>
+    } @else if (transactionsResource.isLoading()) {
+      <app-status-message kind="loading" message="Chargement des transactions…" />
+    } @else if (recentTransactions().length === 0) {
+      <app-status-message kind="empty" message="Aucune transaction pour le moment." />
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] border-collapse text-[15px]">
+          <thead>
+            <tr class="table-head">
+              <th scope="col" class="px-6 py-3 font-semibold">Opération</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Date</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Référence</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Statut</th>
+              <th scope="col" class="px-6 py-3 text-right font-semibold">Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (transaction of recentTransactions(); track transaction.id) {
+              <tr class="table-row">
+                <td class="px-6 py-4 font-medium">
+                  <div class="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      class="flex size-9 flex-none items-center justify-center rounded-md font-bold"
+                      [class]="
+                        transaction.type === 'DEPOSIT'
+                          ? 'bg-success-bg text-success'
+                          : 'bg-warning-soft text-warning'
+                      "
+                    >
+                      {{ transaction.type === 'DEPOSIT' ? '+' : '\u2212' }}
+                    </span>
+                    {{ typeLabels[transaction.type] }}
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-ink-muted">
+                  {{ transaction.createdAt | date: 'dd MMM y' }}
+                </td>
+                <td class="px-4 py-4 text-ink-muted">
+                  {{ transaction.reference | transactionReference }}
+                </td>
+                <td class="px-4 py-4">
+                  <app-badge [tone]="statusTones[transaction.status]">
+                    {{ statusLabels[transaction.status] }}
+                  </app-badge>
+                </td>
+                <td class="px-6 py-4 text-right font-semibold whitespace-nowrap">
+                  {{ transaction.amount | signedAmount: transaction.type }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+} @else {
+  <app-loader message="Chargement de votre portefeuille…" />
+}

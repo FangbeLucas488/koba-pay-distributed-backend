@@ -1,0 +1,75 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(480px,92vw)] rounded-2xl border-0 bg-surface p-0 text-ink shadow-2xl backdrop:bg-green-950/60"
+  aria-labelledby="reverse-transfer-title"
+  (cancel)="onCancel($event)"
+  (close)="onNativeClose()"
+>
+  @if (transaction(); as sentTransaction) {
+    <div class="flex flex-col gap-6 p-8">
+      <div class="flex flex-col gap-2">
+        <h2 id="reverse-transfer-title" class="font-display text-2xl font-bold">
+          Annuler ce transfert ?
+        </h2>
+        <p class="text-[15px]/normal text-ink-muted">
+          Le montant sera repris au destinataire et restitué à l’expéditeur. Cette action est
+          définitive.
+        </p>
+      </div>
+
+      @if (submissionError(); as errorMessage) {
+        <div class="alert-danger" role="alert">
+          <app-icon name="alert-triangle" />
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <dl class="flex flex-col gap-3.5 rounded-xl bg-ground p-5 text-[15px]">
+        @if (sentTransaction.ownerName) {
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink-muted">Expéditeur</dt>
+            <dd class="font-semibold">{{ sentTransaction.ownerName }}</dd>
+          </div>
+        }
+        @if (sentTransaction.counterparty; as recipient) {
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink-muted">Destinataire</dt>
+            <dd class="text-right font-semibold">
+              {{ recipient.firstName }} {{ recipient.lastName }}
+              <span class="block text-[13px] font-normal text-ink-muted">
+                {{ recipient.phoneNumber }}
+              </span>
+            </dd>
+          </div>
+        }
+        <div class="flex justify-between gap-4">
+          <dt class="text-ink-muted">Montant</dt>
+          <dd class="font-semibold">{{ sentTransaction.amount | fcfa }} FCFA</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-ink-muted">Date</dt>
+          <dd class="font-semibold">{{ sentTransaction.createdAt | date: 'dd MMM y, HH:mm' }}</dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <button
+          type="button"
+          class="btn btn-lg btn-secondary"
+          [disabled]="isSubmitting()"
+          (click)="close()"
+        >
+          Retour
+        </button>
+        <button
+          type="button"
+          class="btn btn-lg btn-primary"
+          [disabled]="isSubmitting()"
+          (click)="confirm()"
+        >
+          {{ isSubmitting() ? 'Annulation…' : 'Confirmer l’annulation' }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>
