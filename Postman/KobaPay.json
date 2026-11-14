@@ -15,7 +15,7 @@
           "name": "Register",
           "seq": 1,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/auth/register",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/register",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -62,7 +62,7 @@
           "name": "Login (admin)",
           "seq": 2,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/auth/login",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/login",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -109,7 +109,7 @@
           "name": "Login (user)",
           "seq": 3,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/auth/login",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/login",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -156,7 +156,7 @@
           "name": "Refresh token",
           "seq": 4,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/auth/refresh",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/refresh",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -203,7 +203,7 @@
           "name": "Logout",
           "seq": 5,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/auth/logout",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/logout",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -250,7 +250,7 @@
           "name": "Me (profile)",
           "seq": 6,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/auth/me",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/me",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -309,7 +309,7 @@
           "name": "Create user (admin)",
           "seq": 1,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/users",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/users",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -349,7 +349,7 @@
           "name": "List users (admin)",
           "seq": 2,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/users?search=&role=&page=0&size=20",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/users?search=&role=&page=0&size=20",
             "method": "GET",
             "headers": [],
             "params": [
@@ -418,7 +418,7 @@
           "name": "Get my user",
           "seq": 3,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/users/{{userId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/users/{{userId}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -458,7 +458,7 @@
           "name": "Get user by id (admin)",
           "seq": 4,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/users/{{targetUserId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/users/{{targetUserId}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -498,7 +498,7 @@
           "name": "Update user (admin)",
           "seq": 5,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/users/{{targetUserId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/users/{{targetUserId}}",
             "method": "PUT",
             "headers": [],
             "params": [],
@@ -538,7 +538,7 @@
           "name": "Delete user (admin)",
           "seq": 6,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/users/{{targetUserId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/users/{{targetUserId}}",
             "method": "DELETE",
             "headers": [],
             "params": [],
@@ -597,7 +597,7 @@
           "name": "List wallets (admin)",
           "seq": 1,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets?page=0&size=20",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets?page=0&size=20",
             "method": "GET",
             "headers": [],
             "params": [
@@ -652,7 +652,7 @@
           "name": "Get my wallet",
           "seq": 2,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/{{walletId}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -692,7 +692,7 @@
           "name": "Get wallet by id (admin)",
           "seq": 3,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/{{targetWalletId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/{{targetWalletId}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -732,7 +732,7 @@
           "name": "Wallet of a user",
           "seq": 4,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/users/{{userId}}",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/users/{{userId}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -772,7 +772,7 @@
           "name": "Balance",
           "seq": 5,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}/balance",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/{{walletId}}/balance",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -812,7 +812,7 @@
           "name": "Wallet by phone number",
           "seq": 6,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/phone?phoneNumber=0701020304",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/phone?phoneNumber=0701020304",
             "method": "GET",
             "headers": [],
             "params": [
@@ -860,7 +860,7 @@
           "name": "Credit (service only)",
           "seq": 7,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}/credit",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/{{walletId}}/credit",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -888,7 +888,7 @@
             },
             "assertions": [],
             "tests": "",
-            "docs": "Service-to-service route: the gateway always answers 403. Only reachable directly on user-wallet-service (port 8080), and only with the service token (scope wallet:credit); a user token gets 403 there too."
+            "docs": "Service-to-service route: it requires the service scope wallet:credit, which no user token has. With a user token (any role) the answer MUST be 403."
           },
           "settings": {
             "encodeUrl": true
@@ -900,7 +900,7 @@
           "name": "Debit (service only)",
           "seq": 8,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/wallets/{{walletId}}/debit",
+            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/wallets/{{walletId}}/debit",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -928,7 +928,7 @@
             },
             "assertions": [],
             "tests": "",
-            "docs": "Service-to-service route: the gateway always answers 403. Only reachable directly on user-wallet-service (port 8080), and only with the service token (scope wallet:debit); a user token gets 403 there too."
+            "docs": "Service-to-service route: it requires the service scope wallet:debit, which no user token has. With a user token (any role) the answer MUST be 403."
           },
           "settings": {
             "encodeUrl": true
@@ -959,7 +959,7 @@
           "name": "Deposit (me)",
           "seq": 1,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/me",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/me",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -999,7 +999,7 @@
           "name": "Withdrawal (me)",
           "seq": 2,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/me",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/me",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -1039,7 +1039,7 @@
           "name": "My history",
           "seq": 3,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/me?page=0&size=20",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/me?page=0&size=20",
             "method": "GET",
             "headers": [],
             "params": [
@@ -1094,7 +1094,7 @@
           "name": "Create transaction (admin)",
           "seq": 4,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -1134,7 +1134,7 @@
           "name": "List transactions (admin)",
           "seq": 5,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions?search=&type=&page=0&size=20",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions?search=&type=&page=0&size=20",
             "method": "GET",
             "headers": [],
             "params": [
@@ -1203,7 +1203,7 @@
           "name": "History of a wallet (admin)",
           "seq": 6,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/wallet/{{targetWalletId}}?page=0&size=20",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/wallet/{{targetWalletId}}?page=0&size=20",
             "method": "GET",
             "headers": [],
             "params": [
@@ -1258,7 +1258,7 @@
           "name": "Get by id",
           "seq": 7,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/{{transactionId}}",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/{{transactionId}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -1298,7 +1298,7 @@
           "name": "Get by reference",
           "seq": 8,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/reference/{{transactionReference}}",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/reference/{{transactionReference}}",
             "method": "GET",
             "headers": [],
             "params": [],
@@ -1338,7 +1338,7 @@
           "name": "Update description",
           "seq": 9,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/{{transactionId}}",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/{{transactionId}}",
             "method": "PATCH",
             "headers": [],
             "params": [],
@@ -1378,7 +1378,7 @@
           "name": "Delete transaction (admin)",
           "seq": 10,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transactions/{{transactionId}}",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transactions/{{transactionId}}",
             "method": "DELETE",
             "headers": [],
             "params": [],
@@ -1437,7 +1437,7 @@
           "name": "Send a transfer",
           "seq": 1,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transfers",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transfers",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -1477,7 +1477,7 @@
           "name": "Reverse a transfer (admin)",
           "seq": 2,
           "request": {
-            "url": "{{transactionUrl}}/api/v1/transfers/{{transferReference}}/reversal",
+            "url": "{{transactionUrl}}/api/v1/transaction-management-service/transfers/{{transferReference}}/reversal",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -1546,7 +1546,7 @@
       },
       "script": {
         "req": "",
-        "res": "// Runs after EVERY request of the collection.\n// Stores the tokens returned by login / register / refresh, and clears them on logout.\nconst path = (req.getUrl() || \"\").split(\"?\")[0].replace(/\\/+$/, \"\");\nconst status = res.getStatus();\nconst ok = status >= 200 && status < 300;\n\nif (ok && /\\/api\\/v1\\/auth\\/(login|register|refresh)$/.test(path)) {\n  const body = res.getBody();\n  if (body && body.accessToken) {\n    bru.setVar(\"accessToken\", body.accessToken);\n    bru.setVar(\"refreshToken\", body.refreshToken);\n    // login and register also return the profile (refresh does not)\n    if (body.user) {\n      bru.setVar(\"userId\", body.user.id);\n      bru.setVar(\"walletId\", body.user.walletId);\n    }\n  }\n}\n\nif (ok && /\\/api\\/v1\\/auth\\/logout$/.test(path)) {\n  bru.setVar(\"accessToken\", \"\");\n  bru.setVar(\"refreshToken\", \"\");\n}\n\n// Deposit, withdrawal, admin creation and transfer return the transaction: keep its ids for the follow-up requests\n// (get by id / by reference, update, delete, reverse a transfer).\nif (ok && req.getMethod() === \"POST\" && /\\/api\\/v1\\/(transactions(\\/me)?|transfers)$/.test(path)) {\n  const transaction = res.getBody();\n  if (transaction && transaction.id) {\n    bru.setVar(\"transactionId\", transaction.id);\n    bru.setVar(\"transactionReference\", transaction.reference);\n    if (transaction.transferReference) {\n      bru.setVar(\"transferReference\", transaction.transferReference);\n    }\n  }\n}\n"
+        "res": "// Runs after EVERY request of the collection.\n// Stores the tokens returned by login / register / refresh, and clears them on logout.\nconst path = (req.getUrl() || \"\").split(\"?\")[0].replace(/\\/+$/, \"\");\nconst status = res.getStatus();\nconst ok = status >= 200 && status < 300;\n\nif (ok && /\\/api\\/v1\\/user-wallet-service\\/auth\\/(login|register|refresh)$/.test(path)) {\n  const body = res.getBody();\n  if (body && body.accessToken) {\n    bru.setVar(\"accessToken\", body.accessToken);\n    bru.setVar(\"refreshToken\", body.refreshToken);\n    // login and register also return the profile (refresh does not)\n    if (body.user) {\n      bru.setVar(\"userId\", body.user.id);\n      bru.setVar(\"walletId\", body.user.walletId);\n    }\n  }\n}\n\nif (ok && /\\/api\\/v1\\/user-wallet-service\\/auth\\/logout$/.test(path)) {\n  bru.setVar(\"accessToken\", \"\");\n  bru.setVar(\"refreshToken\", \"\");\n}\n\n// Deposit, withdrawal, admin creation and transfer return the transaction: keep its ids for the follow-up requests\n// (get by id / by reference, update, delete, reverse a transfer).\nif (ok && req.getMethod() === \"POST\" && /\\/api\\/v1\\/transaction-management-service\\/(transactions(\\/me)?|transfers)$/.test(path)) {\n  const transaction = res.getBody();\n  if (transaction && transaction.id) {\n    bru.setVar(\"transactionId\", transaction.id);\n    bru.setVar(\"transactionReference\", transaction.reference);\n    if (transaction.transferReference) {\n      bru.setVar(\"transferReference\", transaction.transferReference);\n    }\n  }\n}\n"
       },
       "vars": {
         "req": [
