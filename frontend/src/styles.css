@@ -1,0 +1,207 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-green-50: #eaf4ee;
+  --color-green-100: #ddefe5;
+  --color-green-600: #1e5a49;
+  --color-green-700: #0f5c45;
+  --color-green-800: #0a4333;
+  --color-green-950: #0f3d31;
+  --color-amber-400: #f2a33a;
+
+  --color-ink: #12201b;
+  --color-ink-2: #3f4f48;
+  --color-ink-muted: #4f5f58;
+  --color-ground: #f5f4ef;
+  --color-surface: #ffffff;
+  --color-sand-100: #eceae0;
+  --color-line: #e2e0d6;
+  --color-line-strong: #c9c6b8;
+  --color-input-border: #8c9a93;
+
+  --color-on-dark: #c4d8cf;
+  --color-on-dark-nav: #d5e4dd;
+
+  --color-success: #14573a;
+  --color-success-bg: #ddefe5;
+  --color-warning: #6b4308;
+  --color-warning-bg: #fbe8c8;
+  --color-danger: #a32f22;
+  --color-danger-text: #8a2a1d;
+  --color-danger-bg: #f7dad5;
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+
+  --text-hero: 52px;
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.02em;
+  --text-hero--font-weight: 700;
+
+  --text-page: 32px;
+  --text-page--line-height: 1.2;
+  --text-page--letter-spacing: -0.01em;
+  --text-page--font-weight: 700;
+
+  --text-section: 22px;
+  --text-section--line-height: 1.2;
+  --text-section--font-weight: 700;
+
+  --text-label: 14px;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+
+  --text-table-head: 13px;
+  --text-table-head--line-height: 1.4;
+  --text-table-head--letter-spacing: 0.04em;
+  --text-table-head--font-weight: 600;
+
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+
+  --spacing: 4px;
+
+  --spacing-touch: 44px;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  a {
+    @apply text-green-700 hover:text-green-800;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-amber-400);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg px-6 font-semibold no-underline transition-colors;
+  }
+  .btn-lg {
+    @apply h-13;
+  }
+  .btn-primary {
+    @apply bg-green-700 text-white hover:bg-green-800 hover:text-white;
+  }
+  .btn-secondary {
+    @apply border border-line-strong bg-surface text-ink hover:bg-sand-100 hover:text-ink;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:text-white;
+  }
+  .btn-accent {
+    @apply bg-amber-400 text-ink hover:text-ink;
+  }
+  .btn-icon {
+    @apply inline-flex size-touch cursor-pointer items-center justify-center rounded-md;
+  }
+
+  .label {
+    @apply text-label;
+  }
+  .field {
+    @apply h-12 w-full rounded-lg border border-input-border bg-surface px-4 text-base text-ink;
+  }
+  .field-error {
+    @apply border-2 border-danger;
+  }
+  .field-message-error {
+    @apply text-sm font-medium text-danger-text;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+  .card-balance {
+    @apply rounded-3xl bg-green-950 p-8 text-white;
+  }
+
+  .badge {
+    @apply inline-block rounded-full px-3 py-1 text-[13px] font-semibold;
+  }
+  .badge-deposit {
+    @apply bg-success-bg text-success;
+  }
+  .badge-withdrawal {
+    @apply bg-warning-bg text-warning;
+  }
+  .badge-alert {
+    @apply bg-danger-bg text-danger-text;
+  }
+  .badge-neutral {
+    @apply bg-sand-100 text-ink-2;
+  }
+
+  .alert-danger {
+    @apply flex items-start gap-3 rounded-[14px] bg-danger-bg p-4 text-[15px] font-medium text-danger-text;
+  }
+
+  .nav-item {
+    @apply flex min-h-touch items-center gap-3 rounded-md px-3 font-medium no-underline;
+  }
+  .nav-item-admin {
+    @apply text-on-dark-nav hover:text-white;
+  }
+  .nav-item-admin[aria-current="page"] {
+    @apply bg-green-600 font-semibold text-white;
+  }
+  .nav-item-client {
+    @apply text-ink-2;
+  }
+  .nav-item-client[aria-current="page"] {
+    @apply bg-green-100 font-semibold text-green-800;
+  }
+
+  .table-head {
+    @apply text-left text-table-head text-ink-muted uppercase;
+  }
+  .table-row {
+    @apply border-t border-sand-100;
+  }
+}
+
+/*
+ * Additional tokens extracted from the web mockup.
+ * These colors are used by the mockup but were missing from the base design system.
+ */
+@theme {
+  --color-divider-on-dark: #2f5c4d;
+  --color-border-on-dark: #5e8577;
+  --color-border-on-dark-strong: #8fb1a3;
+  --color-line-icon: #d5d2c5;
+  --color-warning-soft: #f3e6d2;
+  --color-ink-disabled: #6f7c76;
+}
+
+/* Native modal dialog backdrop (confirmation dialogs). */
+dialog::backdrop {
+  background: rgb(18 32 27 / 0.55);
+}
+
+/* Table headers inherit alignment from their row (native default is centered). */
+@layer base {
+  th {
+    text-align: inherit;
+  }
+}

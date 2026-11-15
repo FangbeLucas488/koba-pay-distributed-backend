@@ -1,0 +1,98 @@
+<app-page-header
+  title="Envoyer de l’argent"
+  subtitle="Transférez des fonds à un autre utilisateur KobaPay avec son numéro de téléphone."
+/>
+
+@if (walletStore.walletResource.error()) {
+  <app-status-message
+    kind="error"
+    message="Impossible de charger votre portefeuille."
+    (retry)="walletStore.reload()"
+  />
+} @else if (walletStore.wallet(); as wallet) {
+  <div class="flex flex-wrap items-start gap-6">
+    <!-- Form -->
+    <form
+      class="card flex min-w-0 flex-[3_1_420px] flex-col gap-7 p-8"
+      novalidate
+      (submit)="onSubmit($event)"
+    >
+      @if (submissionError(); as errorMessage) {
+        <div class="alert-danger" role="alert">
+          <app-icon name="alert-triangle" />
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="flex flex-col gap-3">
+        <label class="label" for="transfer-recipient">Numéro du destinataire</label>
+        <input
+          id="transfer-recipient"
+          type="tel"
+          inputmode="tel"
+          autocomplete="off"
+          placeholder="07 01 02 03 04"
+          class="input rounded-xl border-2 border-green-800/40 bg-white px-4 py-3.5 shadow-sm focus:border-green-700"
+          [formField]="transferForm.recipientPhoneNumber"
+        />
+        <app-field-error [field]="transferForm.recipientPhoneNumber" />
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <label class="label" for="transfer-amount">Montant</label>
+        <app-amount-field inputId="transfer-amount" [formField]="transferForm.amount" />
+        <app-field-error [field]="transferForm.amount" />
+        <app-quick-amounts
+          [amounts]="quickAmounts"
+          [selectedAmount]="amountValue()"
+          (amountSelected)="selectQuickAmount($event)"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-lg btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Envoi en cours…' : 'Envoyer l’argent' }}
+      </button>
+    </form>
+
+    <!-- Recap -->
+    <aside class="flex min-w-0 flex-[2_1_300px] flex-col gap-4">
+      <div class="flex flex-col gap-5 rounded-2xl bg-green-950 p-7 text-white">
+        <div class="flex flex-col gap-1">
+          <span class="text-[14px] text-on-dark">Solde actuel</span>
+          <span class="font-display text-[32px] font-bold">
+            {{ wallet.balance | fcfa }}
+            <span class="text-base font-medium text-amber-400">FCFA</span>
+          </span>
+        </div>
+        <div class="h-px bg-divider-on-dark"></div>
+        <dl class="flex flex-col gap-3.5 text-[15px]">
+          <div class="flex justify-between gap-4">
+            <dt class="text-on-dark">Destinataire</dt>
+            <dd class="font-semibold">{{ recipientDisplay() }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-on-dark">Montant</dt>
+            <dd class="font-semibold">{{ amountValue() | fcfa }} FCFA</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-on-dark">Frais</dt>
+            <dd class="font-semibold">Gratuit</dd>
+          </div>
+        </dl>
+        <div class="h-px bg-divider-on-dark"></div>
+        <div class="flex items-baseline justify-between gap-4">
+          <span class="text-[15px] text-on-dark">Solde après transfert</span>
+          <span class="font-display text-2xl font-bold text-amber-400">
+            {{ balanceAfterTransfer() | fcfa }} FCFA
+          </span>
+        </div>
+      </div>
+      <p class="px-1 text-[14px]/normal text-ink-muted">
+        Le destinataire doit déjà avoir un compte KobaPay. Le transfert est instantané et ne peut
+        pas être annulé.
+      </p>
+    </aside>
+  </div>
+} @else {
+  <app-loader message="Chargement de votre portefeuille…" />
+}
