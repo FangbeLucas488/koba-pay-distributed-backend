@@ -24,13 +24,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Register, login, refresh and logout are public (even with a stale token); /me needs a valid token.
+ * Register, login, refresh and logout are public (even with a stale token); /me
+ * needs a valid token.
  */
 @WebMvcTest(AuthController.class)
-@Import({SecurityConfig.class, KeycloakJwtAuthenticationConverter.class, SecurityErrorHandler.class})
+@Import({ SecurityConfig.class, KeycloakJwtAuthenticationConverter.class, SecurityErrorHandler.class })
 class AuthControllerSecurityTest {
 
-    private static final String REFRESH_BODY = "{\"refreshToken\": \"some-refresh-token\"}";
+    // private static final String REFRESH_BODY = "{\"refreshToken\":
+    // \"some-refresh-token\"}";
 
     @Autowired
     MockMvc mvc;
@@ -41,27 +43,30 @@ class AuthControllerSecurityTest {
     @MockitoBean
     JwtDecoder jwtDecoder;
 
-    @Test
-    void refresh_isPublic_evenWithAnExpiredAccessToken() throws Exception {
-        when(jwtDecoder.decode("expired")).thenThrow(new BadJwtException("expired"));
+    // Login, refresh and logout are handled by Keycloak now: their endpoints are
+    // commented out in AuthController.
+    // @Test
+    // void refresh_isPublic_evenWithAnExpiredAccessToken() throws Exception {
+    // when(jwtDecoder.decode("expired")).thenThrow(new BadJwtException("expired"));
 
-        mvc.perform(post("/auth/refresh").header("Authorization", "Bearer expired")
-                        .contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
-                .andExpect(status().isOk());
-    }
+    // mvc.perform(post("/auth/refresh").header("Authorization", "Bearer expired")
+    // .contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
+    // .andExpect(status().isOk());
+    // }
 
-    @Test
-    void logout_isPublic() throws Exception {
-        mvc.perform(post("/auth/logout").contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
-                .andExpect(status().isNoContent());
-    }
+    // @Test
+    // void logout_isPublic() throws Exception {
+    // mvc.perform(post("/auth/logout").contentType(MediaType.APPLICATION_JSON).content(REFRESH_BODY))
+    // .andExpect(status().isNoContent());
+    // }
 
-    @Test
-    void login_isPublic() throws Exception {
-        // An empty body is invalid (400), which proves the request got past the security layer.
-        mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isBadRequest());
-    }
+    // @Test
+    // void login_isPublic() throws Exception {
+    // // An empty body is invalid (400), which proves the request got past the
+    // security layer.
+    // mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content("{}"))
+    // .andExpect(status().isBadRequest());
+    // }
 
     @Test
     void me_withoutToken_returns401() throws Exception {

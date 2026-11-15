@@ -17,7 +17,10 @@ export interface RegisterPayload {
 export interface AuthResponse {
   accessToken: string;
   tokenType: string;
+  /** Lifetime of the access token, in seconds, as returned when it was issued. */
   expiresIn: number;
+  /** Moment (epoch milliseconds) when the access token expires. Computed by the front-end. */
+  expiresAt?: number;
   user: User | null;
   refreshToken: string;
 }

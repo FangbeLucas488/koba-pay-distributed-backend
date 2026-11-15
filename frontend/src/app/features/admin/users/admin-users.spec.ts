@@ -21,7 +21,6 @@ function buildUser(overrides: Record<string, unknown> = {}): Record<string, unkn
     lastName: 'Koné',
     email: 'awa@example.com',
     phoneNumber: '+2250712345678',
-    phoneNumber: '+2250712345678',
     role: 'USER',
     createdAt: new Date(2026, 9, 1, 10, 0, 0).toISOString(),
     walletId: 1,

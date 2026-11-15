@@ -6,15 +6,15 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
 @Configuration
-@EnableConfigurationProperties({GatewayProperties.class})
+@EnableConfigurationProperties({ GatewayProperties.class, KeycloakIdentityProperties.class })
 public class CorsConfig {
 
     private static final long PREFLIGHT_CACHE_SECONDS = 3600L;
+
     @Bean
     CorsWebFilter corsWebFilter(GatewayProperties properties) {
         CorsConfiguration configuration = new CorsConfiguration();
@@ -26,6 +26,7 @@ public class CorsConfig {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
+        source.registerCorsConfiguration("/identity-service/**", configuration);
         return new CorsWebFilter(source);
     }
 }

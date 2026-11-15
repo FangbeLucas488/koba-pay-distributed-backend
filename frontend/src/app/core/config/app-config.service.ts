@@ -38,4 +38,13 @@ export class AppConfigService {
     if (!this.config) throw new Error('AppConfigService used before load() completed.');
     return this.config.apiUrl;
   }
+
+  /** Gateway root (`apiUrl` without its `/api/v1` suffix): the identity endpoints live there. */
+  get gatewayUrl(): string {
+    const apiVersionSuffix = '/api/v1';
+    if (!this.apiUrl.endsWith(apiVersionSuffix)) {
+      throw new Error(`"apiUrl" must end with "${apiVersionSuffix}".`);
+    }
+    return this.apiUrl.slice(0, -apiVersionSuffix.length);
+  }
 }
