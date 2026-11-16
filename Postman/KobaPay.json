@@ -62,7 +62,7 @@
           "name": "Login (admin)",
           "seq": 2,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/login",
+            "url": "{{gatewayUrl}}/identity-service/token",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -70,12 +70,31 @@
               "mode": "none"
             },
             "body": {
-              "mode": "json",
-              "json": "{\n  \"identifier\": \"{{adminIdentifier}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "mode": "formUrlEncoded",
+              "json": null,
               "text": null,
               "xml": null,
               "sparql": null,
-              "formUrlEncoded": [],
+              "formUrlEncoded": [
+                {
+                  "uid": "7Rj9lkdTWLrzarHwAh74V",
+                  "name": "grant_type",
+                  "value": "password",
+                  "enabled": true
+                },
+                {
+                  "uid": "6ARktUhrAjkDK40bKIccB",
+                  "name": "username",
+                  "value": "{{adminIdentifier}}",
+                  "enabled": true
+                },
+                {
+                  "uid": "rPDDimrwt2ibzNQ9RWIyI",
+                  "name": "password",
+                  "value": "{{adminPassword}}",
+                  "enabled": true
+                }
+              ],
               "multipartForm": [],
               "graphql": null,
               "file": []
@@ -97,7 +116,7 @@
               }
             ],
             "tests": "",
-            "docs": "Phone number or email. Stores accessToken / refreshToken / userId / walletId automatically."
+            "docs": "Keycloak login through the gateway. The username is the phone number in +225 format (or the email). Stores accessToken / refreshToken automatically; run \"Me (profile)\" next to store userId / walletId."
           },
           "settings": {
             "encodeUrl": true
@@ -109,7 +128,7 @@
           "name": "Login (user)",
           "seq": 3,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/login",
+            "url": "{{gatewayUrl}}/identity-service/token",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -117,12 +136,31 @@
               "mode": "none"
             },
             "body": {
-              "mode": "json",
-              "json": "{\n  \"identifier\": \"{{userIdentifier}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "mode": "formUrlEncoded",
+              "json": null,
               "text": null,
               "xml": null,
               "sparql": null,
-              "formUrlEncoded": [],
+              "formUrlEncoded": [
+                {
+                  "uid": "0NdAktvlX6X1bcYARVaOl",
+                  "name": "grant_type",
+                  "value": "password",
+                  "enabled": true
+                },
+                {
+                  "uid": "m2NJ6RNohue9GnirCcoxM",
+                  "name": "username",
+                  "value": "{{userIdentifier}}",
+                  "enabled": true
+                },
+                {
+                  "uid": "lEHlTLpYdfou9k4BysDu9",
+                  "name": "password",
+                  "value": "{{userPassword}}",
+                  "enabled": true
+                }
+              ],
               "multipartForm": [],
               "graphql": null,
               "file": []
@@ -144,7 +182,7 @@
               }
             ],
             "tests": "",
-            "docs": ""
+            "docs": "Keycloak login through the gateway. The username is the phone number in +225 format (or the email). Stores accessToken / refreshToken automatically; run \"Me (profile)\" next to store userId / walletId."
           },
           "settings": {
             "encodeUrl": true
@@ -156,7 +194,7 @@
           "name": "Refresh token",
           "seq": 4,
           "request": {
-            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/refresh",
+            "url": "{{gatewayUrl}}/identity-service/token",
             "method": "POST",
             "headers": [],
             "params": [],
@@ -164,12 +202,25 @@
               "mode": "none"
             },
             "body": {
-              "mode": "json",
-              "json": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "mode": "formUrlEncoded",
+              "json": null,
               "text": null,
               "xml": null,
               "sparql": null,
-              "formUrlEncoded": [],
+              "formUrlEncoded": [
+                {
+                  "uid": "L5ZJrsjY9YF6wkYpjYnF8",
+                  "name": "grant_type",
+                  "value": "refresh_token",
+                  "enabled": true
+                },
+                {
+                  "uid": "bVo2J7uKfgXIRdTvg4Qia",
+                  "name": "refresh_token",
+                  "value": "{{refreshToken}}",
+                  "enabled": true
+                }
+              ],
               "multipartForm": [],
               "graphql": null,
               "file": []
@@ -191,54 +242,7 @@
               }
             ],
             "tests": "",
-            "docs": "Public route. The old refreshToken becomes unusable; the new one is stored automatically."
-          },
-          "settings": {
-            "encodeUrl": true
-          }
-        },
-        {
-          "uid": "3TojsbitaBoPllcYCkJGz",
-          "type": "http-request",
-          "name": "Logout",
-          "seq": 5,
-          "request": {
-            "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/logout",
-            "method": "POST",
-            "headers": [],
-            "params": [],
-            "auth": {
-              "mode": "none"
-            },
-            "body": {
-              "mode": "json",
-              "json": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
-              "text": null,
-              "xml": null,
-              "sparql": null,
-              "formUrlEncoded": [],
-              "multipartForm": [],
-              "graphql": null,
-              "file": []
-            },
-            "script": {
-              "req": "",
-              "res": ""
-            },
-            "vars": {
-              "req": [],
-              "res": []
-            },
-            "assertions": [
-              {
-                "uid": "HmSFviE8EcFPcQ6jRirXP",
-                "name": "res.status",
-                "value": "eq 204",
-                "enabled": true
-              }
-            ],
-            "tests": "",
-            "docs": "Ends the Keycloak session and clears the stored tokens."
+            "docs": "Public route. Keycloak rotates the refresh token: the old one becomes unusable, the new access and refresh tokens are stored automatically."
           },
           "settings": {
             "encodeUrl": true
@@ -248,7 +252,7 @@
           "uid": "3VX3RTsBi5MbNT3zSKJoG",
           "type": "http-request",
           "name": "Me (profile)",
-          "seq": 6,
+          "seq": 5,
           "request": {
             "url": "{{userWalletUrl}}/api/v1/user-wallet-service/auth/me",
             "method": "GET",
@@ -1546,10 +1550,16 @@
       },
       "script": {
         "req": "",
-        "res": "// Runs after EVERY request of the collection.\n// Stores the tokens returned by login / register / refresh, and clears them on logout.\nconst path = (req.getUrl() || \"\").split(\"?\")[0].replace(/\\/+$/, \"\");\nconst status = res.getStatus();\nconst ok = status >= 200 && status < 300;\n\nif (ok && /\\/api\\/v1\\/user-wallet-service\\/auth\\/(login|register|refresh)$/.test(path)) {\n  const body = res.getBody();\n  if (body && body.accessToken) {\n    bru.setVar(\"accessToken\", body.accessToken);\n    bru.setVar(\"refreshToken\", body.refreshToken);\n    // login and register also return the profile (refresh does not)\n    if (body.user) {\n      bru.setVar(\"userId\", body.user.id);\n      bru.setVar(\"walletId\", body.user.walletId);\n    }\n  }\n}\n\nif (ok && /\\/api\\/v1\\/user-wallet-service\\/auth\\/logout$/.test(path)) {\n  bru.setVar(\"accessToken\", \"\");\n  bru.setVar(\"refreshToken\", \"\");\n}\n\n// Deposit, withdrawal, admin creation and transfer return the transaction: keep its ids for the follow-up requests\n// (get by id / by reference, update, delete, reverse a transfer).\nif (ok && req.getMethod() === \"POST\" && /\\/api\\/v1\\/transaction-management-service\\/(transactions(\\/me)?|transfers)$/.test(path)) {\n  const transaction = res.getBody();\n  if (transaction && transaction.id) {\n    bru.setVar(\"transactionId\", transaction.id);\n    bru.setVar(\"transactionReference\", transaction.reference);\n    if (transaction.transferReference) {\n      bru.setVar(\"transferReference\", transaction.transferReference);\n    }\n  }\n}\n"
+        "res": "// Runs after EVERY request of the collection.\n// Stores the tokens returned by login / refresh (Keycloak) and register, and the ids of the profile.\nconst path = (req.getUrl() || \"\").split(\"?\")[0].replace(/\\/+$/, \"\");\nconst status = res.getStatus();\nconst ok = status >= 200 && status < 300;\n\n// Login and refresh: Keycloak token response (snake_case, without the user profile)\nif (ok && /\\/identity-service\\/token$/.test(path)) {\n  const body = res.getBody();\n  if (body && body.access_token) {\n    bru.setVar(\"accessToken\", body.access_token);\n    bru.setVar(\"refreshToken\", body.refresh_token);\n  }\n}\n\n// Register: tokens (camelCase) and profile\nif (ok && /\\/api\\/v1\\/user-wallet-service\\/auth\\/register$/.test(path)) {\n  const body = res.getBody();\n  if (body && body.accessToken) {\n    bru.setVar(\"accessToken\", body.accessToken);\n    bru.setVar(\"refreshToken\", body.refreshToken);\n    if (body.user) {\n      bru.setVar(\"userId\", body.user.id);\n      bru.setVar(\"walletId\", body.user.walletId);\n    }\n  }\n}\n\n// Profile of the signed-in user: keep the ids used by the \"my user\" / \"my wallet\" requests\nif (ok && /\\/api\\/v1\\/user-wallet-service\\/auth\\/me$/.test(path)) {\n  const profile = res.getBody();\n  if (profile && profile.id) {\n    bru.setVar(\"userId\", profile.id);\n    bru.setVar(\"walletId\", profile.walletId);\n  }\n}\n\n// Deposit, withdrawal, admin creation and transfer return the transaction: keep its ids for the follow-up requests\n// (get by id / by reference, update, delete, reverse a transfer).\nif (ok && req.getMethod() === \"POST\" && /\\/api\\/v1\\/transaction-management-service\\/(transactions(\\/me)?|transfers)$/.test(path)) {\n  const transaction = res.getBody();\n  if (transaction && transaction.id) {\n    bru.setVar(\"transactionId\", transaction.id);\n    bru.setVar(\"transactionReference\", transaction.reference);\n    if (transaction.transferReference) {\n      bru.setVar(\"transferReference\", transaction.transferReference);\n    }\n  }\n}\n"
       },
       "vars": {
         "req": [
+          {
+            "uid": "0aeetcfNACu293HzbOxLt",
+            "name": "gatewayUrl",
+            "value": "http://localhost:8000",
+            "enabled": true
+          },
           {
             "uid": "wY0BsRPWolX1Fx2ZhyEGU",
             "name": "userWalletUrl",
@@ -1565,7 +1575,7 @@
           {
             "uid": "KnIoXN9z8waIWHvYcU3m8",
             "name": "adminIdentifier",
-            "value": "0100000000",
+            "value": "+2250100000000",
             "enabled": true
           },
           {
@@ -1577,7 +1587,7 @@
           {
             "uid": "zZVZM0apb5YkqDK86NDll",
             "name": "userIdentifier",
-            "value": "0701020304",
+            "value": "+2250701020304",
             "enabled": true
           },
           {

@@ -49,53 +49,74 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
-    /**
-     * Authenticates the user and starts a new session.
-     */
-    @Operation(summary = "Login", description = "By phone number or email. Account locked for 15 minutes after 5 failed attempts.")
-    @SecurityRequirements
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Logged in", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid data", content = @Content(schema = @Schema(implementation = ApiError.class))),
-            @ApiResponse(responseCode = "401", description = "Invalid credentials", content = @Content(schema = @Schema(implementation = ApiError.class))),
-            @ApiResponse(responseCode = "429", description = "Too many attempts", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    })
-    @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.login(request);
-    }
+    // Login is now handled by Keycloak (POST /identity-service/token on the
+    // gateway), not by User Wallet Service.
+    // /**
+    // * Authenticates the user and starts a new session.
+    // */
+    // @Operation(summary = "Login", description = "By phone number or email.
+    // Account locked for 15 minutes after 5 failed attempts.")
+    // @SecurityRequirements
+    // @ApiResponses({
+    // @ApiResponse(responseCode = "200", description = "Logged in", content =
+    // @Content(schema = @Schema(implementation = AuthResponse.class))),
+    // @ApiResponse(responseCode = "400", description = "Invalid data", content =
+    // @Content(schema = @Schema(implementation = ApiError.class))),
+    // @ApiResponse(responseCode = "401", description = "Invalid credentials",
+    // content = @Content(schema = @Schema(implementation = ApiError.class))),
+    // @ApiResponse(responseCode = "429", description = "Too many attempts", content
+    // = @Content(schema = @Schema(implementation = ApiError.class)))
+    // })
+    // @PostMapping("/login")
+    // public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+    // return authService.login(request);
+    // }
 
-    /**
-     * Rotates the refresh token and returns the renewed session credentials.
-     */
-    @Operation(summary = "Renew the session", description = "Exchanges a valid refreshToken for a new accessToken and a new refreshToken. "
-            + "The old refreshToken becomes unusable: the client must store the new one. "
-            + "Public route: the refreshToken is the credential, so it works even when the accessToken has expired.")
-    @SecurityRequirements
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Session renewed", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class))),
-            @ApiResponse(responseCode = "401", description = "Invalid, expired or already used refreshToken: the user must log in again", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    })
-    @PostMapping("/refresh")
-    public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
-        return authService.refresh(request);
-    }
+    // Refresh is now handled by Keycloak (POST /identity-service/token on the
+    // gateway), not by User Wallet Service.
+    // /**
+    // * Rotates the refresh token and returns the renewed session credentials.
+    // */
+    // @Operation(summary = "Renew the session", description = "Exchanges a valid
+    // refreshToken for a new accessToken and a new refreshToken. "
+    // + "The old refreshToken becomes unusable: the client must store the new one.
+    // "
+    // + "Public route: the refreshToken is the credential, so it works even when
+    // the accessToken has expired.")
+    // @SecurityRequirements
+    // @ApiResponses({
+    // @ApiResponse(responseCode = "200", description = "Session renewed", content =
+    // @Content(schema = @Schema(implementation = AuthResponse.class))),
+    // @ApiResponse(responseCode = "400", description = "Missing refreshToken",
+    // content = @Content(schema = @Schema(implementation = ApiError.class))),
+    // @ApiResponse(responseCode = "401", description = "Invalid, expired or already
+    // used refreshToken: the user must log in again", content = @Content(schema =
+    // @Schema(implementation = ApiError.class)))
+    // })
+    // @PostMapping("/refresh")
+    // public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
+    // return authService.refresh(request);
+    // }
 
-    /**
-     * Revokes the session identified by the supplied refresh token.
-     */
-    @Operation(summary = "Logout", description = "Ends the Keycloak session. Public route (the refreshToken is the credential); no error if the refresh token is already invalid.")
-    @SecurityRequirements
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Logged out"),
-            @ApiResponse(responseCode = "400", description = "Missing refreshToken", content = @Content(schema = @Schema(implementation = ApiError.class)))
-    })
-    @PostMapping("/logout")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@Valid @RequestBody RefreshRequest request) {
-        authService.logout(request.refreshToken());
-    }
+    // Logout is no longer exposed by User Wallet Service: the session is ended on
+    // the client side.
+    // /**
+    // * Revokes the session identified by the supplied refresh token.
+    // */
+    // @Operation(summary = "Logout", description = "Ends the Keycloak session.
+    // Public route (the refreshToken is the credential); no error if the refresh
+    // token is already invalid.")
+    // @SecurityRequirements
+    // @ApiResponses({
+    // @ApiResponse(responseCode = "204", description = "Logged out"),
+    // @ApiResponse(responseCode = "400", description = "Missing refreshToken",
+    // content = @Content(schema = @Schema(implementation = ApiError.class)))
+    // })
+    // @PostMapping("/logout")
+    // @ResponseStatus(HttpStatus.NO_CONTENT)
+    // public void logout(@Valid @RequestBody RefreshRequest request) {
+    // authService.logout(request.refreshToken());
+    // }
 
     /**
      * Returns the profile associated with the authenticated principal.

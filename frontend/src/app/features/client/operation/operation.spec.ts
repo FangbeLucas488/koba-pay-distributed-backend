@@ -342,7 +342,8 @@ describe('Operation (deposit / withdrawal page)', () => {
       await vi.waitFor(() => expect(operateOnWallet).toHaveBeenCalledTimes(1));
 
       // Assert: wallet id, operation type, and payload.
-      expect(operateOnWallet).toHaveBeenCalledWith(WALLET_ID, 'DEPOSIT', {
+      expect(operateOnWallet).toHaveBeenCalledWith({
+        type: 'DEPOSIT',
         amount: 5_000,
         description: `Dépôt ${FIRST_OPERATOR.label}`.trim(),
       });
@@ -374,7 +375,7 @@ describe('Operation (deposit / withdrawal page)', () => {
       submitForm();
       await vi.waitFor(() => expect(operateOnWallet).toHaveBeenCalledTimes(1));
 
-      const sentPayload = operateOnWallet.mock.calls[0][2];
+      const sentPayload = operateOnWallet.mock.calls[0][0];
       expect(sentPayload.description).toBe(`Dépôt ${lastOperator.label}`.trim());
     });
   });
@@ -388,7 +389,8 @@ describe('Operation (deposit / withdrawal page)', () => {
       submitForm();
       await vi.waitFor(() => expect(operateOnWallet).toHaveBeenCalledTimes(1));
 
-      expect(operateOnWallet).toHaveBeenCalledWith(WALLET_ID, 'WITHDRAWAL', {
+      expect(operateOnWallet).toHaveBeenCalledWith({
+        type: 'WITHDRAWAL',
         amount: 2_000,
         description: `Retrait ${FIRST_OPERATOR.label}`.trim(),
       });

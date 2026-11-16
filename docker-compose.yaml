@@ -175,7 +175,7 @@ services:
       - "8081:8081"
 
   # ---------------------------------------------------------------- kobapay-gateway
-  # Single entry point: only routes /api/v1/... to the services found in the Eureka registry.
+  # Single entry point: routes /api/v1/... to the services found in the Eureka registry and exposes POST /identity-service/token (Keycloak login and refresh).
   # In production only this port should be published; the service ports above are kept for local development.
   kobapay-gateway:
     build: ./kobapay-gateway
@@ -184,10 +184,16 @@ services:
     depends_on:
       kobapay-discovery-server:
         condition: service_healthy
+      keycloak:
+        condition: service_healthy
     environment:
       # Modest memory: the gateway is light, keep room for the rest of the stack
       JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
       EUREKA_URL: http://kobapay-discovery-server:8761/eureka
+      # Keycloak, for POST /identity-service/token: the base URL is how this container reaches it
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-kobapay}
+      KOBAPAY_AUTH_CLIENT_SECRET: ${KOBAPAY_AUTH_CLIENT_SECRET:?KOBAPAY_AUTH_CLIENT_SECRET must be set in .env}
     ports:
       - "${GATEWAY_PORT:-8000}:8000"
 

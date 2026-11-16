@@ -1,18 +1,24 @@
 /**
  * Single source of truth for every backend route used by the front-end.
- * Paths are relative to `AppConfigService.apiUrl`, which ends with `/api/v1`.
+ * Paths are relative to `AppConfigService.apiUrl`, which ends with `/api/v1`,
+ * except the identity paths, which are relative to the gateway root.
  * The gateway routes using the service id, then forwards the remaining path
  * to the matching Spring controller.
  */
 const USER_WALLET = '/user-wallet-service';
-const TRANSACTION = '/transaction-management-service';
+export const TRANSACTION = '/transaction-management-service';
+// Keycloak token endpoint exposed by the gateway (login and refresh share it, only the grant type differs).
+const IDENTITY = '/identity-service';
 
 export const API_ENDPOINTS = {
   auth: {
-    login: `${USER_WALLET}/auth/login`,
+    // Login, refresh and logout no longer go through User Wallet Service: Keycloak handles them.
+    // login: `${USER_WALLET}/auth/login`,
+    login: `${IDENTITY}/token`,
     register: `${USER_WALLET}/auth/register`,
-    refresh: `${USER_WALLET}/auth/refresh`,
-    logout: `${USER_WALLET}/auth/logout`,
+    // refresh: `${USER_WALLET}/auth/refresh`,
+    refresh: `${IDENTITY}/token`,
+    // logout: `${USER_WALLET}/auth/logout`, // The session is ended on the client side only.
     me: `${USER_WALLET}/auth/me`,
   },
   users: {
